@@ -257,12 +257,26 @@
   .thumb img{width:100%;height:100%;object-fit:contain;padding:4px}
   .thumb.noimg img{display:none}
   .thumb.noimg::before{content:attr(data-e);font-size:26px}
-  .l-name{font-weight:800;font-size:18px;line-height:1.2}
+  .l-name{font-weight:800;font-size:20px;line-height:1.2}
   .l-det{font-size:15px;color:var(--text);opacity:.88;margin-top:5px;line-height:1.4}
   .l-det span{display:block}
   .l-nota{font-size:13px;color:var(--gold-l);margin-top:4px;line-height:1.35}
   .l-sub{font-size:14px;color:var(--muted);margin-top:6px}
   .l-sub b{color:var(--text)}
+  /* Combo en el pedido: título grande y un bloque por producto, con separador */
+  .line.l-combo{align-items:start}
+  .l-combo .thumb{align-self:center}
+  .l-combo .l-name{font-family:var(--display);font-weight:400;font-size:30px;line-height:1;letter-spacing:.5px;color:var(--gold-l)}
+  .l-combo .l-nota{margin-top:6px}
+  .l-prods,.l-combo>.l-sub{grid-column:1/-1}
+  .l-prods{margin-top:2px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface-2);overflow:hidden}
+  .l-prod{padding:11px 14px}
+  .l-prod+.l-prod{border-top:1.5px dashed var(--line-2)}
+  .l-ptit{font-weight:800;font-size:20px;line-height:1.2}
+  .l-pdet{font-size:16px;line-height:1.4;margin-top:3px;color:var(--text);opacity:.9}
+  .l-pdet span{display:block}
+  .l-pdet b{color:var(--gold-l);font-weight:800}
+  .l-combo>.l-sub{margin-top:0;font-size:15px}
   .sug{margin:12px 0 4px;border-radius:16px;padding:12px 14px;background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.45);display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
   .sug .ic{color:var(--mint);width:22px;height:22px}
   .sug p{margin:0;font-size:13.5px;line-height:1.4}
@@ -631,7 +645,8 @@
         return textoEleccion(x, n, elec[i]);
       });
       if (extra) partes.push(`Sabor +${money(extra)}`);
-      return { nombre: c.nombre, precio: c.precio + extra, e: '🍿', img: c.img, nota: notaDe(c), detalle: partes.join(' · '), partes };
+      const prods = c.incluye.map(([x, n], i) => bloqueProducto(x, n, elec[i]));
+      return { nombre: c.nombre, precio: c.precio + extra, e: '🍿', img: c.img, nota: notaDe(c), detalle: partes.join(' · '), partes, prods };
     }
     const p = PRODUCTOS[id];
     if (t !== 'i' || !p || p.soloCombo) return null;
@@ -639,6 +654,23 @@
     const extra = extraDe(id, sel); const g = grupoDe(id);
     const det = g && g.enNombre ? (extra ? `+${money(extra)} por sabor` : '') : opcion(id, sel).nombre + (extra ? ` · +${money(extra)}` : '');
     return { nombre: nombreProd(id, sel), precio: p.precio + extra, e: p.e, img: p.img, detalle: det };
+  }
+  // Un producto del combo para la pantalla del pedido: título, cantidad y lo que se eligió.
+  function bloqueProducto(x, n, sels) {
+    const p = PRODUCTOS[x]; const g = grupoDe(x);
+    const titulo = g && g.soloOpcion && sels.length ? g.titulo : (n > 1 ? (p.plural || p.corto || p.nombre) : (p.corto || p.nombre));
+    const lineas = [['Cantidad', String(n)]];
+    if (sels.length) {
+      const cuenta = new Map();
+      sels.forEach(s => cuenta.set(s, (cuenta.get(s) || 0) + 1));
+      const usaExtra = !!CONFIG.extraSaborEnCombos;
+      const lista = [...cuenta].map(([s, k]) => {
+        const ex = usaExtra ? extraDe(x, s) : 0;
+        return opcion(x, s).nombre + (k > 1 ? ` ×${k}` : '') + (ex ? ` (+${money(ex)}${k > 1 ? ' c/u' : ''})` : '');
+      });
+      lineas.push([g && g.soloOpcion ? 'Elegido' : (cuenta.size > 1 ? 'Sabores' : 'Sabor'), lista.join(', ')]);
+    }
+    return { titulo, lineas };
   }
   function limpiar() {
     const ok = {};
@@ -880,6 +912,19 @@
         <button type="button" data-action="swap">Cambiar a ${esc(s.c.nombre)}</button></div>` : '') +
       keys.map(k => {
         const it = itemInfo(k); const q = state.pedido[k];
+        if (it.prods) return `<div class="line l-combo">
+          <div class="thumb${it.img ? '' : ' noimg'}" data-e="${esc(it.e)}">${imgHTML(it.img, 58, 58, false)}</div>
+          <div>
+            <div class="l-name">${esc(it.nombre)}</div>
+            ${it.nota ? `<div class="l-nota">${esc(it.nota)}</div>` : ''}
+          </div>
+          ${control(k, it.nombre, 'mini', true)}
+          <div class="l-prods">${it.prods.map(b => `<div class="l-prod">
+            <div class="l-ptit">${esc(b.titulo)}</div>
+            <div class="l-pdet">${b.lineas.map(([a, v]) => `<span>${esc(a)}: <b>${esc(v)}</b></span>`).join('')}</div>
+          </div>`).join('')}</div>
+          <div class="l-sub">${q} × ${money(it.precio)} = <b>${money(q * it.precio)}</b></div>
+        </div>`;
         return `<div class="line">
           <div class="thumb${it.img ? '' : ' noimg'}" data-e="${esc(it.e)}">${imgHTML(it.img, 58, 58, false)}</div>
           <div>
