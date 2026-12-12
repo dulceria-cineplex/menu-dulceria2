@@ -36,11 +36,11 @@ const CATEGORIAS = ['Palomitas', 'Bebidas', 'Alimentos', 'Dulces', 'Extras'];
 // "enNombre: true" = el primer sabor se muestra en el nombre del producto (ej. "Palomitas grandes de mantequilla").
 // "img" = foto que sale en la ventana para elegir. Si no hay foto, sale el emoji del producto.
 const SABORES = {
-  palomitas: { titulo: 'Sabor', enNombre: true, opciones: [
-    { id: 'mantequilla', nombre: 'Mantequilla' },
-    { id: 'caramelo', nombre: 'Caramelo', conExtra: true },
-    { id: 'queso', nombre: 'Queso', conExtra: true },
-    { id: 'enchiladas', nombre: 'Enchiladas', conExtra: true },
+  palomitas: { titulo: 'Sabor', opciones: [
+    { id: 'mantequilla', nombre: 'Mantequilla', img: 'img/opc-pal-mantequilla.webp' },
+    { id: 'caramelo', nombre: 'Caramelo', conExtra: true, img: 'img/opc-pal-caramelo.webp' },
+    { id: 'queso', nombre: 'Queso', conExtra: true, img: 'img/opc-pal-queso.webp' },
+    { id: 'enchiladas', nombre: 'Enchiladas', conExtra: true, img: 'img/opc-pal-enchiladas.webp' },
   ] },
   refresco: { titulo: 'Sabor', opciones: [
     { id: 'coca', nombre: 'Coca-Cola Original', img: 'img/opc-coca.webp' },
@@ -60,19 +60,29 @@ const SABORES = {
     { id: 'kitkat', nombre: 'KitKat', img: 'img/opc-kitkat.webp' },
     { id: 'skwinkles', nombre: 'Skwinkles', img: 'img/opc-skwinkles.webp' },
   ] },
+  // Extras que solo se eligen dentro de combos ("soloCombos"). "extra" = lo que suma al combo.
+  // "extra: null" = precio pendiente: la opción no aparece hasta que tenga precio.
+  nachos: { titulo: 'Extra', etiqueta: 'Extra', soloCombos: true, opciones: [
+    { id: 'normal', nombre: 'Sin extra' },
+    { id: 'extra-queso', nombre: 'Con extra de queso', extra: 25 },
+  ] },
+  hotdog: { titulo: 'Extra', etiqueta: 'Extra', soloCombos: true, opciones: [
+    { id: 'normal', nombre: 'Sencillo' },
+    { id: 'tocino-queso', nombre: 'Con tocino y queso', extra: null }, // PENDIENTE: poner el precio
+  ] },
 };
 
 const PRODUCTOS = {
   'pal-g':   { nombre: 'Palomitas grandes',  e: '🍿', precio: 80,  cat: 'Palomitas', img: 'img/pal-g.webp', sabores: 'palomitas', extraSabor: 25 },
   'pal-m':   { nombre: 'Palomitas medianas', e: '🍿', precio: 75,  cat: 'Palomitas', img: 'img/pal-m.webp', sabores: 'palomitas' },
   'pal-c':   { nombre: 'Palomitas chicas',   e: '🍿', precio: 60,  cat: 'Palomitas', img: 'img/pal-c.webp', sabores: 'palomitas' },
-  'ref':     { nombre: 'Refresco 600 ml', corto: 'Refresco', plural: 'Refrescos', e: '🥤', precio: 55, cat: 'Bebidas', img: 'img/ref.webp', sabores: 'refresco' },
+  'ref':     { nombre: 'Refresco 600 ml', corto: 'Refresco 600 ml', plural: 'Refrescos 600 ml', e: '🥤', precio: 55, cat: 'Bebidas', img: 'img/ref-sabores.webp', sabores: 'refresco' },
   'agua':    { nombre: 'Agua Ciel 1 L', corto: 'Agua Ciel', plural: 'Aguas Ciel', e: '💧', precio: 45, cat: 'Bebidas', img: 'img/agua.webp' },
   'icee':    { nombre: 'ICEE',           e: '🍧', precio: 85,  cat: 'Bebidas', img: 'img/icee.webp' },
   'icee-p':  { nombre: 'ICEE Preparado', e: '🍧', precio: 105, cat: 'Bebidas', img: 'img/icee-p.webp' },
   'icee-r':  { nombre: 'ICEE Refill',    e: '🍧', precio: 60,  cat: 'Bebidas', img: 'img/icee-r.webp' },
-  'nachos':  { nombre: 'Nachos',      e: '🧀', precio: 75, cat: 'Alimentos', img: 'img/nachos.webp' },
-  'hd':      { nombre: 'Hot Dog', plural: 'Hot Dogs', e: '🌭', precio: 65, cat: 'Alimentos', img: 'img/hd.webp' },
+  'nachos':  { nombre: 'Nachos',      e: '🧀', precio: 75, cat: 'Alimentos', img: 'img/nachos.webp', sabores: 'nachos' },
+  'hd':      { nombre: 'Hot Dog', plural: 'Hot Dogs', e: '🌭', precio: 65, cat: 'Alimentos', img: 'img/hd.webp', sabores: 'hotdog' },
   'hd-tq':   { nombre: 'Hot Dog T/Q', e: '🌭', precio: 90, cat: 'Alimentos', img: 'img/hd-tq.webp' },
   'papas-l': { nombre: 'Papas Locas', e: '🌶️', precio: 65, cat: 'Alimentos', img: 'img/papas-l.webp' },
   'papas':   { nombre: 'Papas 90 g',  e: '🥔', precio: 60, cat: 'Alimentos', img: 'img/papas.webp' },
