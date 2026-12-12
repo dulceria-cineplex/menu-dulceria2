@@ -319,6 +319,26 @@
   .m-note{display:flex;gap:8px;align-items:flex-start;margin:16px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
   .m-note .ic{color:var(--gold);width:16px;height:16px;margin-top:1px}
 
+  /* ---------- Ventana de sabores ---------- */
+  .opt-modal .m-title{font-size:40px;margin:4px 0 6px;padding-right:48px}
+  .opt-modal .m-desc{margin-bottom:14px}
+  .o-group{border:0;margin:0 0 16px;padding:0;min-width:0}
+  .o-group legend{padding:0;margin:0 0 8px;font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .o-opts{display:flex;flex-wrap:wrap;gap:8px}
+  .o-opt{position:relative;cursor:pointer}
+  .o-opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+  .o-opt span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13.5px;transition:background .2s,border-color .2s,color .2s}
+  .o-opt:hover span{border-color:rgba(245,184,61,.65)}
+  .o-opt small{font-size:12px;font-weight:800;color:var(--gold-l)}
+  .o-opt input:checked + span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
+  .o-opt input:checked + span small{color:var(--ink)}
+  .o-opt input:focus-visible + span{outline:2px solid var(--gold-l);outline-offset:3px}
+  .o-add{width:100%;height:50px;font-size:15px;margin-top:4px}
+  .p-extra{margin:6px 0 0;font-size:11.5px;line-height:1.35;font-weight:700;color:var(--gold-l)}
+  .combo .p-extra{margin-top:8px;font-size:12px}
+  .qwrap{position:relative;display:inline-flex}
+  .qbadge{position:absolute;top:-7px;right:-7px;z-index:1;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--mint);color:#052821;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -4px rgba(0,0,0,.8)}
+
   /* ---------- Pie ---------- */
   .site-foot{padding:40px 0 12px;text-align:center;color:var(--muted-2);font-size:12px;line-height:1.75}
 
@@ -406,6 +426,16 @@
   </div>
 </div>
 
+<div class="modal-wrap" id="optWrap">
+  <div class="modal opt-modal" role="dialog" aria-modal="true" aria-labelledby="oTitle" aria-describedby="oDesc" id="optModal">
+    <button class="x-btn m-close" type="button" data-action="close-opt" aria-label="Cerrar" id="oClose"></button>
+    <h2 class="m-title" id="oTitle"></h2>
+    <p class="m-desc" id="oDesc"></p>
+    <div id="oGroups"></div>
+    <button class="btn-add o-add" type="button" data-action="confirm-opt" id="oAdd">Agregar</button>
+  </div>
+</div>
+
 <script src="datos.js"></script>
 <script>
 /* =========================================================
@@ -470,6 +500,7 @@
     sheetOpen: false,
     modalOpen: false,
     modalObligatorio: false,
+    optOpen: false,
   };
 
   const cineActual = () => CONFIG.cines.find(c => c.id === state.cine) || CONFIG.cines[0];
@@ -500,22 +531,86 @@
     const base = p.corto || p.nombre;
     return n > 1 ? `${n} ${p.plural || base}` : base;
   }
+  /* ---------- Sabores ---------- */
+  const SAB = typeof SABORES !== 'undefined' ? SABORES : {};
+  const opcionesDe = id => { const p = PRODUCTOS[id]; const g = p && p.sabores && SAB[p.sabores]; return g && g.opciones && g.opciones.length ? g.opciones : null; };
+  const opcion = (id, s) => { const o = opcionesDe(id); return o ? (o.find(x => x.id === s) || o[0]) : null; };
+  const saborValido = (id, s) => opcion(id, s).id;
+  const extraDe = (id, s) => { const p = PRODUCTOS[id]; const o = opcion(id, s); return p && p.extraSabor && o && o.conExtra ? p.extraSabor : 0; };
+  function textoExtra(id) {
+    const o = opcionesDe(id); const p = PRODUCTOS[id];
+    if (!o || !p || !p.extraSabor) return '';
+    const n = o.filter(x => x.conExtra).map((x, i) => i ? x.nombre.toLowerCase() : x.nombre);
+    if (!n.length) return '';
+    const lista = n.length > 1 ? n.slice(0, -1).join(', ') + ' o ' + n[n.length - 1] : n[0];
+    return `${lista}: +${money(p.extraSabor)}`;
+  }
+  function parseKey(key) {
+    const i = key.indexOf(':'); const t = key.slice(0, i); const rest = key.slice(i + 1);
+    const j = rest.indexOf('~');
+    return j < 0 ? { t, id: rest, sel: '' } : { t, id: rest.slice(0, j), sel: rest.slice(j + 1) };
+  }
+  const comboConSabores = c => c.incluye.some(([x]) => opcionesDe(x));
+  function tieneOpciones(key) {
+    const { t, id } = parseKey(key);
+    if (t === 'i') return !!opcionesDe(id);
+    const c = COMBOS.find(x => x.id === id);
+    return !!(c && comboConSabores(c));
+  }
+  // Sabores elegidos en un combo: un arreglo por cada renglón de "incluye" (vacío si no lleva sabor).
+  function eleccionesCombo(c, sel) {
+    const cola = {};
+    String(sel || '').split(',').forEach(par => { const k = par.indexOf('.'); if (k > 0) { const id = par.slice(0, k); (cola[id] = cola[id] || []).push(par.slice(k + 1)); } });
+    return c.incluye.map(([x, n]) => {
+      if (!opcionesDe(x)) return [];
+      const out = []; for (let j = 0; j < n; j++) out.push(saborValido(x, (cola[x] || []).shift()));
+      return out;
+    });
+  }
+  function claveCombo(c, elec) {
+    const partes = [];
+    c.incluye.forEach(([x], i) => (elec[i] || []).slice().sort().forEach(s => partes.push(x + '.' + s)));
+    return 'c:' + c.id + (partes.length ? '~' + partes.join(',') : '');
+  }
+  const claveItem = (id, s) => 'i:' + id + (opcionesDe(id) ? '~' + saborValido(id, s) : '');
+  function canonica(key) {
+    const { t, id, sel } = parseKey(key);
+    if (t === 'c') { const c = COMBOS.find(x => x.id === id); return c ? claveCombo(c, eleccionesCombo(c, sel)) : key; }
+    return t === 'i' && PRODUCTOS[id] ? claveItem(id, sel) : key;
+  }
+  function cuenta(base) {
+    let q = 0;
+    for (const [k, n] of Object.entries(state.pedido)) if (k === base || k.startsWith(base + '~')) q += n;
+    return q;
+  }
+  const cantidadTarjeta = key => tieneOpciones(key) ? cuenta(key) : (state.pedido[key] || 0);
+
   function itemInfo(key) {
-    const i = key.indexOf(':'); const t = key.slice(0, i); const id = key.slice(i + 1);
+    const { t, id, sel } = parseKey(key);
     if (t === 'c') {
       const c = combosDisponibles().find(x => x.id === id);
       if (!c) return null;
-      return { nombre: c.nombre, precio: c.precio, e: '🍿', img: c.img, nota: notaDe(c), detalle: c.incluye.map(([x, n]) => etiqueta(x, n)).join(' · ') };
+      const elec = eleccionesCombo(c, sel);
+      let extra = 0;
+      const partes = c.incluye.map(([x, n], i) => {
+        if (!elec[i].length) return etiqueta(x, n);
+        if (CONFIG.extraSaborEnCombos) extra += elec[i].reduce((a, s) => a + extraDe(x, s), 0);
+        return `${etiqueta(x, n)} (${elec[i].map(s => opcion(x, s).nombre).join(', ')})`;
+      });
+      return { nombre: c.nombre, precio: c.precio + extra, e: '🍿', img: c.img, nota: notaDe(c), detalle: partes.join(' · ') + (extra ? ` · Sabor +${money(extra)}` : '') };
     }
     const p = PRODUCTOS[id];
     if (t !== 'i' || !p || p.soloCombo) return null;
-    return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img };
+    if (!opcionesDe(id)) return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img };
+    const extra = extraDe(id, sel);
+    return { nombre: p.nombre, precio: p.precio + extra, e: p.e, img: p.img, detalle: opcion(id, sel).nombre + (extra ? ` · +${money(extra)}` : '') };
   }
   function limpiar() {
     const ok = {};
-    for (const [k, q] of Object.entries(state.pedido || {})) {
+    for (const [k0, q] of Object.entries(state.pedido || {})) {
       const n = Math.floor(Number(q));
-      if (n > 0 && itemInfo(k)) ok[k] = Math.min(n, 99);
+      const k = canonica(k0);
+      if (n > 0 && itemInfo(k)) ok[k] = Math.min((ok[k] || 0) + n, 99);
     }
     state.pedido = ok;
   }
@@ -525,36 +620,47 @@
     for (const [k, q] of Object.entries(state.pedido)) { const it = itemInfo(k); if (it) { n += q; t += q * it.precio; } }
     return { n, t };
   }
-  // Busca el combo que más ahorra con lo que la persona ya eligió suelto.
+  // Busca el combo que más ahorra con lo que la persona ya eligió suelto (respeta los sabores elegidos).
   function sugerencia() {
     if (!CONFIG.mostrarAhorro) return null;
-    const tengo = {};
-    for (const [k, q] of Object.entries(state.pedido)) if (k.startsWith('i:')) tengo[k.slice(2)] = q;
+    const sueltos = {};
+    for (const [k, q] of Object.entries(state.pedido)) {
+      if (!k.startsWith('i:')) continue;
+      const { id, sel } = parseKey(k); const it = itemInfo(k); if (!it) continue;
+      for (let j = 0; j < q; j++) (sueltos[id] = sueltos[id] || []).push({ k, sel, precio: it.precio });
+    }
     let mejor = null;
     for (const c of combosDisponibles()) {
-      const necesito = {}; let separado = 0, ok = true;
-      for (const [id, n] of c.incluye) {
+      const usados = {}; const toma = []; const elec = c.incluye.map(() => []);
+      let separado = 0, ok = true;
+      c.incluye.forEach(([id, n], i) => {
+        if (!ok) return;
         const real = id === 'golosina' ? CONFIG.golosinaEquivale : id;
         const p = PRODUCTOS[real];
-        if (!p || p.soloCombo || typeof p.precio !== 'number') { ok = false; break; }
-        necesito[real] = (necesito[real] || 0) + n;
-        separado += p.precio * n;
-      }
+        if (!p || p.soloCombo || typeof p.precio !== 'number') { ok = false; return; }
+        const lista = sueltos[real] || []; const desde = usados[real] || 0;
+        if (lista.length - desde < n) { ok = false; return; }
+        for (let j = 0; j < n; j++) {
+          const u = lista[desde + j];
+          toma.push(u); separado += u.precio;
+          if (opcionesDe(id)) elec[i].push(saborValido(id, u.sel));
+        }
+        usados[real] = desde + n;
+      });
       if (!ok) continue;
-      if (!Object.entries(necesito).every(([id, n]) => (tengo[id] || 0) >= n)) continue;
-      const ahorro = separado - c.precio;
-      if (ahorro > 0 && (!mejor || ahorro > mejor.ahorro)) mejor = { c, necesito, ahorro };
+      const key = claveCombo(c, elec);
+      const ahorro = separado - itemInfo(key).precio;
+      if (ahorro > 0 && (!mejor || ahorro > mejor.ahorro)) mejor = { c, toma, key, ahorro };
     }
     return mejor;
   }
   function aplicarSugerencia() {
     const s = sugerencia(); if (!s) return;
-    for (const [id, n] of Object.entries(s.necesito)) {
-      const k = 'i:' + id; const q = (state.pedido[k] || 0) - n;
-      if (q > 0) state.pedido[k] = q; else delete state.pedido[k];
+    for (const u of s.toma) {
+      const q = (state.pedido[u.k] || 0) - 1;
+      if (q > 0) state.pedido[u.k] = q; else delete state.pedido[u.k];
     }
-    const kc = 'c:' + s.c.id;
-    state.pedido[kc] = (state.pedido[kc] || 0) + 1;
+    state.pedido[s.key] = (state.pedido[s.key] || 0) + 1;
     guardar(); refrescar(true);
   }
 
@@ -562,9 +668,18 @@
   const priceHTML = n => `<div class="price" aria-label="${money(n)}"><span class="cur" aria-hidden="true">$</span><span aria-hidden="true">${Number(n).toLocaleString('es-MX')}</span></div>`;
   const imgHTML = (src, w, h, lazy) => src ? `<img src="${esc(src)}" alt="" ${lazy ? 'loading="lazy" ' : ''}decoding="async" width="${w}" height="${h}">` : '';
 
-  function control(key, label, variant) {
-    const q = state.pedido[key] || 0;
+  function control(key, label, variant, exacto) {
     const L = esc(label);
+    if (!exacto && tieneOpciones(key)) {
+      const n = cuenta(key);
+      const badge = n ? `<span class="qbadge" aria-hidden="true">${n}</span>` : '';
+      const extra = n ? `. Llevas ${n}` : '';
+      const btn = variant === 'pill'
+        ? `<button class="btn-add" type="button" data-action="pick" data-key="${esc(key)}" aria-label="Elegir sabores y agregar ${L}${extra}">${I.plus}${n ? 'Agregar otro' : 'Agregar'}</button>`
+        : `<button class="btn-add round" type="button" data-action="pick" data-key="${esc(key)}" aria-label="Elegir sabor y agregar ${L}${extra}">${I.plus}</button>`;
+      return `<span class="qwrap">${btn}${badge}</span>`;
+    }
+    const q = state.pedido[key] || 0;
     if (!q) {
       if (variant === 'pill') return `<button class="btn-add" type="button" data-action="add" data-key="${esc(key)}" aria-label="Agregar ${L} al pedido">${I.plus}Agregar</button>`;
       return `<button class="btn-add round" type="button" data-action="add" data-key="${esc(key)}" aria-label="Agregar ${L} al pedido">${I.plus}</button>`;
@@ -585,7 +700,8 @@
     const tags = [];
     if (c.id === top) tags.push('<span class="tag tag-gold">Mayor ahorro</span>');
     if (c.incluye.some(([id]) => id === 'boleto')) tags.push('<span class="tag tag-violet">Incluye boleto</span>');
-    return `<article class="card combo reveal${state.pedido[key] ? ' in-cart' : ''}" style="--i:${Math.min(i, 6)}" data-card="${esc(key)}">
+    const extraCombo = CONFIG.extraSaborEnCombos ? c.incluye.map(([x]) => textoExtra(x) && `${PRODUCTOS[x].corto || PRODUCTOS[x].nombre} de ${textoExtra(x).charAt(0).toLowerCase()}${textoExtra(x).slice(1)}`).filter(Boolean)[0] : '';
+    return `<article class="card combo reveal${cantidadTarjeta(key) ? ' in-cart' : ''}" style="--i:${Math.min(i, 6)}" data-card="${esc(key)}">
       <div class="media${c.img ? '' : ' noimg'}" data-e="🍿">
         ${tags.length ? `<div class="tags">${tags.join('')}</div>` : ''}
         ${imgHTML(c.img, 300, 300, i > 1)}
@@ -593,6 +709,7 @@
       <div class="body">
         <h3 class="c-name">${esc(c.nombre)}</h3>
         <ul class="items">${c.incluye.map(([id, n]) => `<li>${esc(etiqueta(id, n))}</li>`).join('')}</ul>
+        ${extraCombo ? `<p class="p-extra">${esc(extraCombo)}</p>` : ''}
         ${a ? `<span class="save">Ahorras ${money(a)}*</span>` : ''}
         ${nota ? `<p class="nota">${I.clock}<span>${esc(nota)}</span></p>` : ''}
         <div class="foot">${priceHTML(c.precio)}${ctlHTML(key, c.nombre, 'pill')}</div>
@@ -602,12 +719,13 @@
   function prodCard(id, p, i) {
     const key = 'i:' + id;
     const escala = { 'pal-m': 0.9, 'pal-c': 0.8 }[id] || 1;
-    return `<article class="card prod reveal${state.pedido[key] ? ' in-cart' : ''}" style="--i:${Math.min(i, 6)};--s:${escala}" data-card="${esc(key)}">
+    const extra = textoExtra(id);
+    return `<article class="card prod reveal${cantidadTarjeta(key) ? ' in-cart' : ''}" style="--i:${Math.min(i, 6)};--s:${escala}" data-card="${esc(key)}">
       <div class="media${p.img ? '' : ' noimg'}" data-e="${esc(p.e)}">
         ${imgHTML(p.img, 300, 270, true)}
         ${ctlHTML(key, p.nombre, 'round', 'ctl-float')}
       </div>
-      <div class="body"><h3 class="p-name">${esc(p.nombre)}</h3>${priceHTML(p.precio)}</div>
+      <div class="body"><h3 class="p-name">${esc(p.nombre)}</h3>${priceHTML(p.precio)}${extra ? `<p class="p-extra">${esc(extra)}</p>` : ''}</div>
     </article>`;
   }
   function seccion(id, kicker, titulo, n, gridCls, cards) {
@@ -675,7 +793,7 @@
       const key = el.dataset.ctl;
       el.innerHTML = control(key, el.dataset.label, el.dataset.variant);
       const card = el.closest('[data-card]');
-      if (card) card.classList.toggle('in-cart', !!state.pedido[key]);
+      if (card) card.classList.toggle('in-cart', !!cantidadTarjeta(key));
     });
   }
   function actualizarContadores(bump) {
@@ -735,7 +853,7 @@
             ${it.nota ? `<div class="l-nota">${esc(it.nota)}</div>` : ''}
             <div class="l-sub">${q} × ${money(it.precio)} = <b>${money(q * it.precio)}</b></div>
           </div>
-          ${control(k, it.nombre, 'mini')}
+          ${control(k, it.nombre, 'mini', true)}
         </div>`;
       }).join('');
     $('#shFoot').innerHTML = `
@@ -805,17 +923,89 @@
     cerrarModal();
     $('.cine-btn').focus({ preventScroll: true });
   }
+  /* ---------- Ventana de sabores ---------- */
+  let opc = null;
+  function abrirOpciones(base, abridorEl) {
+    const { t, id } = parseKey(base);
+    let titulo, desc, precioBase; const grupos = [];
+    if (t === 'i') {
+      const p = PRODUCTOS[id]; if (!p || !opcionesDe(id)) return;
+      titulo = p.nombre; desc = 'Elige el sabor.'; precioBase = p.precio;
+      grupos.push({ prod: id, idx: 0, titulo: (SAB[p.sabores] && SAB[p.sabores].titulo) || 'Sabor', extra: true });
+    } else {
+      const c = combosDisponibles().find(x => x.id === id); if (!c) return;
+      titulo = c.nombre; desc = 'Elige los sabores de tu combo.'; precioBase = c.precio;
+      c.incluye.forEach(([x, n], i) => {
+        const p = PRODUCTOS[x]; if (!opcionesDe(x)) return;
+        for (let j = 0; j < n; j++) grupos.push({ prod: x, idx: i, titulo: (p.corto || p.nombre) + (n > 1 ? ' ' + (j + 1) : ''), extra: !!CONFIG.extraSaborEnCombos });
+      });
+    }
+    opc = { base, t, id, grupos, precioBase, abridor: abridorEl };
+    $('#oTitle').textContent = titulo;
+    $('#oDesc').textContent = desc;
+    $('#oGroups').innerHTML = grupos.map((g, gi) => `<fieldset class="o-group"><legend>${esc(g.titulo)}</legend><div class="o-opts">` +
+      opcionesDe(g.prod).map((o, oi) => {
+        const ex = g.extra ? extraDe(g.prod, o.id) : 0;
+        return `<label class="o-opt"><input type="radio" name="og${gi}" value="${esc(o.id)}"${oi === 0 ? ' checked' : ''}><span>${esc(o.nombre)}${ex ? ` <small>+${money(ex)}</small>` : ''}</span></label>`;
+      }).join('') + '</div></fieldset>').join('');
+    precioOpciones();
+    state.optOpen = true;
+    $('#optWrap').classList.add('open');
+    $('#app').inert = true; $('#sheet').inert = true; document.body.classList.add('lock');
+    setTimeout(() => { const f = $('#oGroups input:checked'); if (f) f.focus({ preventScroll: true }); }, 80);
+  }
+  function seleccionOpciones() {
+    return opc.grupos.map((g, gi) => { const r = document.querySelector(`#oGroups input[name="og${gi}"]:checked`); return saborValido(g.prod, r ? r.value : ''); });
+  }
+  function precioOpciones() {
+    if (!opc) return 0;
+    const sel = seleccionOpciones();
+    const total = opc.precioBase + opc.grupos.reduce((a, g, gi) => a + (g.extra ? extraDe(g.prod, sel[gi]) : 0), 0);
+    $('#oAdd').innerHTML = `${I.plus}Agregar · ${money(total)}`;
+    return total;
+  }
+  function confirmarOpciones() {
+    if (!opc) return;
+    const sel = seleccionOpciones();
+    let key;
+    if (opc.t === 'i') key = claveItem(opc.id, sel[0]);
+    else {
+      const c = combosDisponibles().find(x => x.id === opc.id); if (!c) { cerrarOpciones(); return; }
+      const elec = c.incluye.map(() => []);
+      opc.grupos.forEach((g, gi) => elec[g.idx].push(sel[gi]));
+      key = claveCombo(c, elec);
+    }
+    const ab = opc.abridor; const base = opc.base;
+    cerrarOpciones();
+    setQty(key, (state.pedido[key] || 0) + 1, true);
+    const el = $('#main').querySelector(`[data-action="pick"][data-key="${CSS.escape(base)}"]`) || ab;
+    if (el && document.contains(el)) el.focus({ preventScroll: true });
+  }
+  function cerrarOpciones() {
+    if (!state.optOpen) return;
+    state.optOpen = false;
+    $('#optWrap').classList.remove('open');
+    $('#app').inert = false; $('#sheet').inert = false;
+    if (!state.sheetOpen && !state.modalOpen) document.body.classList.remove('lock');
+    const ab = opc && opc.abridor; opc = null;
+    if (ab && document.contains(ab)) ab.focus({ preventScroll: true });
+  }
+  $('#oGroups').addEventListener('change', precioOpciones);
+  $('#optWrap').addEventListener('click', e => { if (e.target.id === 'optWrap') cerrarOpciones(); });
+
   // Mantiene el foco dentro de la ventana o del panel
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (state.optOpen) { cerrarOpciones(); e.preventDefault(); return; }
       if (state.modalOpen) { if (!state.modalObligatorio) cerrarModal(); e.preventDefault(); return; }
       if (state.sheetOpen) { cerrarSheet(); e.preventDefault(); }
       return;
     }
     if (e.key !== 'Tab') return;
-    const cont = state.modalOpen ? $('#modal') : state.sheetOpen ? $('#sheet') : null;
+    const cont = state.optOpen ? $('#optModal') : state.modalOpen ? $('#modal') : state.sheetOpen ? $('#sheet') : null;
     if (!cont) return;
-    const f = Array.from(cont.querySelectorAll('button:not([hidden]):not([disabled])')).filter(b => b.offsetParent !== null);
+    const f = Array.from(cont.querySelectorAll('button:not([hidden]):not([disabled]), input:not([disabled])'))
+      .filter(b => b.offsetParent !== null && (b.type !== 'radio' || b.checked));
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
@@ -871,6 +1061,9 @@
     else if (action === 'change-cine') abrirModal(false);
     else if (action === 'close-modal') { if (!state.modalObligatorio) cerrarModal(); }
     else if (action === 'pick-cine') elegirCine(b.dataset.cine);
+    else if (action === 'pick') abrirOpciones(key, b);
+    else if (action === 'confirm-opt') confirmarOpciones();
+    else if (action === 'close-opt') cerrarOpciones();
   });
   // Si una imagen no carga, se muestra un ícono en su lugar
   document.addEventListener('error', e => {
@@ -884,6 +1077,7 @@
   $('#cbIc').innerHTML = I.bag;
   $('#shClose').innerHTML = I.x;
   $('#mClose').innerHTML = I.x;
+  $('#oClose').innerHTML = I.x;
   limpiar();
   renderMain();
   actualizarContadores();
