@@ -37,10 +37,10 @@ const CATEGORIAS = ['Palomitas', 'Bebidas', 'Alimentos', 'Dulces', 'Extras'];
 // "img" = foto que sale en la ventana para elegir. Si no hay foto, sale el emoji del producto.
 const SABORES = {
   palomitas: { titulo: 'Sabor', opciones: [
-    { id: 'mantequilla', nombre: 'Mantequilla', img: 'img/pal-g.webp' },
-    { id: 'caramelo', nombre: 'Caramelo', conExtra: true, img: 'img/opc-pal2-caramelo.webp' },
-    { id: 'queso', nombre: 'Queso', conExtra: true, img: 'img/opc-pal2-queso.webp' },
-    { id: 'enchiladas', nombre: 'Enchiladas', conExtra: true, img: 'img/opc-pal2-enchiladas.webp' },
+    { id: 'mantequilla', nombre: 'Mantequilla', img: 'img/opc-pal3-mantequilla.webp' },
+    { id: 'caramelo', nombre: 'Caramelo', conExtra: true, img: 'img/opc-pal3-caramelo.webp' },
+    { id: 'queso', nombre: 'Queso', conExtra: true, img: 'img/opc-pal3-queso.webp' },
+    { id: 'enchiladas', nombre: 'Enchiladas', conExtra: true, img: 'img/opc-pal3-enchiladas.webp' },
   ] },
   refresco: { titulo: 'Sabor', medida: '600 ml', opciones: [
     { id: 'coca', nombre: 'Coca-Cola Original', img: 'img/opc-coca.webp' },
