@@ -282,6 +282,7 @@
   .l-sab small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
   .l-ex{font-size:13px;font-weight:700;color:var(--muted)}
   .l-name .l-x{font-size:inherit;color:var(--text)}
+  .l-x i{font-family:var(--font);font-style:normal;font-weight:800;font-size:.62em;text-transform:none;vertical-align:.08em}
   .l-combo>.l-sub{margin-top:0;font-size:15px}
   .sug{margin:12px 0 4px;border-radius:16px;padding:12px 14px;background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.45);display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
   .sug .ic{color:var(--mint);width:22px;height:22px}
@@ -687,7 +688,7 @@
     return `<div class="l-prods${cols.length ? '' : ' uno'}">
             <div class="l-cols"><span>Cantidad</span>${cols.length ? `<span>${esc(cols.join(' / '))}</span>` : ''}</div>
             ${filas.map(f => `<div class="l-fila">
-              <div class="l-cant"><span class="l-x">${f.n}X</span>${esc(f.prod)}${f.extra && !f.sab ? ` <small class="l-ex">${esc(f.extra)}</small>` : ''}</div>
+              <div class="l-cant"><span class="l-x">${f.n} <i>x</i></span>${esc(f.prod)}${f.extra && !f.sab ? ` <small class="l-ex">${esc(f.extra)}</small>` : ''}</div>
               ${cols.length ? `<div class="l-sab">${f.sab ? esc(f.sab) + (f.extra ? `<small>${esc(f.extra)}</small>` : '') : ''}</div>` : ''}
             </div>`).join('')}
           </div>`;
@@ -933,7 +934,7 @@
         return `<div class="line l-combo">
           <div class="thumb${it.img ? '' : ' noimg'}" data-e="${esc(it.e)}">${imgHTML(it.img, 58, 58, false)}</div>
           <div>
-            <div class="l-name">${combo ? `<span class="l-x">${q}X</span>` : ''}${esc(it.nombre)}</div>
+            <div class="l-name">${combo ? `<span class="l-x">${q} <i>x</i></span>` : ''}${esc(it.nombre)}</div>
             ${it.nota ? `<div class="l-nota">${esc(it.nota)}</div>` : ''}
           </div>
           ${control(k, it.nombre, 'mini', true)}
