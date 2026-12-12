@@ -51,12 +51,12 @@ const SABORES = {
   ] },
   // "soloOpcion: true" = en el pedido se muestra solo el nombre elegido (ej. "Kinder Bueno").
   dulces: { titulo: 'Chocolate o dulce', soloOpcion: true, opciones: [
-    { id: 'kinder-delice', nombre: 'Kinder Délice', img: '' },
+    { id: 'kinder-delice', nombre: 'Kinder Délice', img: 'img/opc-kinder-delice.webp' },
     { id: 'kinder-bueno', nombre: 'Kinder Bueno', img: 'img/opc-kinder-bueno.webp' },
     { id: 'mms-choc', nombre: 'M&M’s chocolate', img: 'img/opc-mms-choc.webp' },
     { id: 'mms-cac', nombre: 'M&M’s cacahuate', img: 'img/opc-mms-cac.webp' },
-    { id: 'snickers', nombre: 'Snickers', img: '' },
-    { id: 'milkyway', nombre: 'Milky Way', img: '' },
+    { id: 'snickers', nombre: 'Snickers', img: 'img/opc-snickers.webp' },
+    { id: 'milkyway', nombre: 'Milky Way', img: 'img/opc-milkyway.webp' },
     { id: 'kitkat', nombre: 'KitKat', img: 'img/opc-kitkat.webp' },
     { id: 'skwinkles', nombre: 'Skwinkles', img: 'img/opc-skwinkles.webp' },
   ] },
