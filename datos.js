@@ -92,7 +92,7 @@ const PRODUCTOS = {
   'golosina': { nombre: 'Chocolate o dulce a elegir', plural: 'Chocolates o dulces a elegir', e: '🍫', soloCombo: true, sabores: 'dulces' },
   'holanda':  { nombre: 'Producto Holanda a elegir', e: '🍦', soloCombo: true },
   'boleto':   { nombre: 'Entrada', plural: 'Entradas', e: '🎟️', soloCombo: true },
-  'vaso-dooms': { nombre: 'Vaso DOOMS con hielo', e: '🥤', soloCombo: true },
+  'vaso-dooms': { nombre: 'Vaso DOOMS con hielo', e: '🥤', soloCombo: true, img: 'img/vaso-dooms.webp' },
   'item5':    { nombre: 'Item 5 (LLAV)', e: '🔑', soloCombo: true },
 };
 
@@ -103,9 +103,9 @@ const GRUPOS = [
 ];
 
 const COMBOS = [
-  // Combos nuevos. Imágenes DOOMS pendientes: cuando estén, súbelas a img/ y pon su nombre en "img".
-  { id: 'vaso-dooms', grupo: 'Combos', nombre: 'Combo Vaso DOOMS', precio: 249, img: '', incluye: [['pal-g',1],['ref',1],['vaso-dooms',1]] },
-  { id: 'dooms',      grupo: 'Combos', nombre: 'Combo DOOMS',      precio: 159, img: '', incluye: [['pal-m',1],['icee',1],['item5',1]] },
+  // Combos nuevos.
+  { id: 'vaso-dooms', grupo: 'Combos', nombre: 'Combo Vaso DOOMS', precio: 249, img: 'img/combo-vaso-dooms.webp', incluye: [['pal-g',1],['ref',1],['vaso-dooms',1]] },
+  { id: 'dooms',      grupo: 'Combos', nombre: 'Combo DOOMS',      precio: 159, img: 'img/combo-dooms.webp', incluye: [['pal-m',1],['icee',1],['item5',1]] },
   { id: 'duna3',      grupo: 'Combos', nombre: 'Combo DUNA3',      precio: 225, img: 'img/combo-duo.webp', incluye: [['pal-g',1],['ref',2],['golosina',1]] },
   { id: 'ciel',       grupo: 'Combos', nombre: 'Combo Ciel',       precio: 205, img: 'img/combo-ciel.webp',       incluye: [['pal-g',1],['agua',2],['golosina',1]] },
   { id: 'icee',       grupo: 'Combos', nombre: 'Combo ICEE',       precio: 285, img: 'img/combo-icee.webp',       incluye: [['pal-g',1],['icee',2],['golosina',1]] },
