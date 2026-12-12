@@ -12,6 +12,8 @@ const CONFIG = {
   precioGolosina: 50,
   // Producto individual que cuenta como "Golosina" al sugerir un combo.
   golosinaEquivale: 'choc',
+  // Si es true, el costo extra de las palomitas grandes de sabor también se suma dentro de los combos.
+  extraSaborEnCombos: true,
   // Complejos que aparecen en la ventana de inicio.
   // El id va al final del link del QR, ej.  .../menu-dulceria/#atlacomulco
   // "variante" decide qué combos y avisos se muestran: 'atlacomulco' o 'general'.
@@ -28,11 +30,30 @@ const CONFIG = {
 
 const CATEGORIAS = ['Palomitas', 'Bebidas', 'Alimentos', 'Dulces', 'Extras'];
 
+// Sabores que se eligen al agregar refrescos y palomitas (sueltos o dentro de un combo).
+// El primero de cada lista es el que sale marcado.
+// "conExtra: true" = ese sabor cobra el "extraSabor" del producto (hoy solo las palomitas grandes, +$25).
+const SABORES = {
+  palomitas: { titulo: 'Sabor', opciones: [
+    { id: 'naturales', nombre: 'Naturales' },
+    { id: 'caramelo', nombre: 'Caramelo', conExtra: true },
+    { id: 'queso', nombre: 'Queso', conExtra: true },
+    { id: 'enchiladas', nombre: 'Enchiladas', conExtra: true },
+  ] },
+  refresco: { titulo: 'Sabor', opciones: [
+    { id: 'coca', nombre: 'Coca-Cola Original' },
+    { id: 'coca-zero', nombre: 'Coca-Cola Zero' },
+    { id: 'sprite', nombre: 'Sprite' },
+    { id: 'sidral', nombre: 'Sidral Mundet' },
+    { id: 'fanta', nombre: 'Fanta' },
+  ] },
+};
+
 const PRODUCTOS = {
-  'pal-g':   { nombre: 'Palomitas grandes',  e: '🍿', precio: 80,  cat: 'Palomitas', img: 'img/pal-g.webp' },
-  'pal-m':   { nombre: 'Palomitas medianas', e: '🍿', precio: 75,  cat: 'Palomitas', img: 'img/pal-m.webp' },
-  'pal-c':   { nombre: 'Palomitas chicas',   e: '🍿', precio: 60,  cat: 'Palomitas', img: 'img/pal-c.webp' },
-  'ref':     { nombre: 'Refresco 600 ml', corto: 'Refresco', plural: 'Refrescos', e: '🥤', precio: 55, cat: 'Bebidas', img: 'img/ref.webp' },
+  'pal-g':   { nombre: 'Palomitas grandes',  e: '🍿', precio: 80,  cat: 'Palomitas', img: 'img/pal-g.webp', sabores: 'palomitas', extraSabor: 25 },
+  'pal-m':   { nombre: 'Palomitas medianas', e: '🍿', precio: 75,  cat: 'Palomitas', img: 'img/pal-m.webp', sabores: 'palomitas' },
+  'pal-c':   { nombre: 'Palomitas chicas',   e: '🍿', precio: 60,  cat: 'Palomitas', img: 'img/pal-c.webp', sabores: 'palomitas' },
+  'ref':     { nombre: 'Refresco 600 ml', corto: 'Refresco', plural: 'Refrescos', e: '🥤', precio: 55, cat: 'Bebidas', img: 'img/ref.webp', sabores: 'refresco' },
   'agua':    { nombre: 'Agua Ciel 1 L', corto: 'Agua Ciel', plural: 'Aguas Ciel', e: '💧', precio: 45, cat: 'Bebidas', img: 'img/agua.webp' },
   'icee':    { nombre: 'ICEE',           e: '🍧', precio: 85,  cat: 'Bebidas', img: 'img/icee.webp' },
   'icee-p':  { nombre: 'ICEE Preparado', e: '🍧', precio: 105, cat: 'Bebidas', img: 'img/icee-p.webp' },
@@ -48,6 +69,8 @@ const PRODUCTOS = {
   'golosina': { nombre: 'Golosina', plural: 'Golosinas', e: '🍬', soloCombo: true },
   'holanda':  { nombre: 'Holanda', e: '🍦', soloCombo: true },
   'boleto':   { nombre: 'Boleto de cine', plural: 'Boletos de cine', e: '🎟️', soloCombo: true },
+  'vaso-dooms': { nombre: 'Vaso DOOMS con hielo', e: '🥤', soloCombo: true },
+  'item5':    { nombre: 'Item 5 (LLAV)', e: '🔑', soloCombo: true },
 };
 
 const GRUPOS = [
@@ -57,6 +80,10 @@ const GRUPOS = [
 ];
 
 const COMBOS = [
+  // Combos nuevos. Imágenes DOOMS pendientes: cuando estén, súbelas a img/ y pon su nombre en "img".
+  { id: 'vaso-dooms', grupo: 'Combos', nombre: 'Combo Vaso DOOMS', precio: 249, img: '', incluye: [['pal-g',1],['ref',1],['vaso-dooms',1]] },
+  { id: 'dooms',      grupo: 'Combos', nombre: 'Combo DOOMS',      precio: 159, img: '', incluye: [['pal-m',1],['icee',1],['item5',1]] },
+  { id: 'duna3',      grupo: 'Combos', nombre: 'Combo DUNA3',      precio: 225, img: 'img/combo-duo.webp', incluye: [['pal-g',1],['ref',2],['golosina',1]] },
   { id: 'ciel',       grupo: 'Combos', nombre: 'Combo Ciel',       precio: 205, img: 'img/combo-ciel.webp',       incluye: [['pal-g',1],['agua',2],['golosina',1]] },
   { id: 'icee',       grupo: 'Combos', nombre: 'Combo ICEE',       precio: 285, img: 'img/combo-icee.webp',       incluye: [['pal-g',1],['icee',2],['golosina',1]] },
   { id: 'duo',        grupo: 'Combos', nombre: 'Combo Dúo',        precio: 225, img: 'img/combo-duo.webp',        incluye: [['pal-g',1],['ref',2],['golosina',1]] },
