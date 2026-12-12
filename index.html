@@ -270,12 +270,18 @@
   .l-combo .l-nota{margin-top:6px}
   .l-prods,.l-combo>.l-sub{grid-column:1/-1}
   .l-prods{margin-top:2px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface-2);overflow:hidden}
-  .l-prod{padding:11px 14px}
-  .l-prod+.l-prod{border-top:1.5px dashed var(--line-2)}
-  .l-ptit{font-weight:800;font-size:20px;line-height:1.2}
-  .l-pdet{font-size:16px;line-height:1.4;margin-top:3px;color:var(--text);opacity:.9}
-  .l-pdet span{display:block}
-  .l-pdet b{color:var(--gold-l);font-weight:800}
+  /* Cantidad a la izquierda y sabor a la derecha, en columnas sin líneas de tabla */
+  .l-cols,.l-fila{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4px 14px;padding:0 14px}
+  .l-prods.uno .l-cols,.l-prods.uno .l-fila{grid-template-columns:1fr}
+  .l-cols{padding-top:9px;padding-bottom:2px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .l-fila{padding-top:10px;padding-bottom:10px;align-items:baseline}
+  .l-fila+.l-fila{border-top:1.5px dashed var(--line-2)}
+  .l-cant{font-weight:800;font-size:20px;line-height:1.2}
+  .l-x{font-family:var(--display);font-weight:400;font-size:30px;line-height:1;color:var(--gold-l);margin-right:6px;letter-spacing:.3px}
+  .l-sab{font-weight:800;font-size:19px;line-height:1.25;color:var(--gold-l)}
+  .l-sab small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+  .l-ex{font-size:13px;font-weight:700;color:var(--muted)}
+  .l-name .l-x{font-size:inherit;color:var(--text)}
   .l-combo>.l-sub{margin-top:0;font-size:15px}
   .sug{margin:12px 0 4px;border-radius:16px;padding:12px 14px;background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.45);display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
   .sug .ic{color:var(--mint);width:22px;height:22px}
@@ -651,32 +657,40 @@
         return textoEleccion(x, n, elec[i]);
       });
       if (extra) partes.push(`Sabor +${money(extra)}`);
-      const prods = c.incluye.map(([x, n], i) => bloqueProducto(x, n, elec[i]));
+      const prods = c.incluye.flatMap(([x, n], i) => filasProducto(x, n, elec[i], !!CONFIG.extraSaborEnCombos));
       return { nombre: c.nombre, precio: c.precio + extra, e: '🍿', img: c.img, nota: notaDe(c), detalle: partes.join(' · '), partes, prods };
     }
     const p = PRODUCTOS[id];
     if (t !== 'i' || !p || p.soloCombo) return null;
-    if (!opcionesItem(id)) return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img };
+    if (!opcionesItem(id)) return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img, filas: q => filasProducto(id, q, []) };
     const extra = extraDe(id, sel); const g = grupoDe(id);
     const det = g && g.enNombre ? (extra ? `+${money(extra)} por sabor` : '') : opcion(id, sel).nombre + (extra ? ` · +${money(extra)}` : '');
-    return { nombre: nombreProd(id, sel), precio: p.precio + extra, e: p.e, img: p.img, detalle: det };
+    return { nombre: nombreProd(id, sel), precio: p.precio + extra, e: p.e, img: p.img, detalle: det, filas: q => filasProducto(id, q, Array(q).fill(saborValido(id, sel)), true) };
   }
-  // Un producto del combo para la pantalla del pedido: título, cantidad y lo que se eligió.
-  function bloqueProducto(x, n, sels) {
+  // Renglones de un producto en la pantalla del pedido: [cantidad, producto, sabor, extra, columna].
+  // Un renglón por sabor elegido, ej. 2 refrescos de sabores distintos salen en 2 renglones de 1.
+  function filasProducto(x, n, sels, conExtra) {
     const p = PRODUCTOS[x]; const g = grupoDe(x);
-    const titulo = g && g.soloOpcion && sels.length ? g.titulo : (n > 1 ? (p.plural || p.corto || p.nombre) : (p.corto || p.nombre));
-    const lineas = [['Cantidad', String(n)]];
-    if (sels.length) {
-      const cuenta = new Map();
-      sels.forEach(s => cuenta.set(s, (cuenta.get(s) || 0) + 1));
-      const usaExtra = !!CONFIG.extraSaborEnCombos;
-      const lista = [...cuenta].map(([s, k]) => {
-        const ex = usaExtra ? extraDe(x, s) : 0;
-        return opcion(x, s).nombre + (k > 1 ? ` ×${k}` : '') + (ex ? ` (+${money(ex)}${k > 1 ? ' c/u' : ''})` : '');
-      });
-      lineas.push([g && g.etiqueta ? g.etiqueta : g && g.soloOpcion ? 'Elegido' : (cuenta.size > 1 ? 'Sabores' : 'Sabor'), lista.join(', ')]);
-    }
-    return { titulo, lineas };
+    const nombre = k => k > 1 ? (p.plural || p.corto || p.nombre) : (p.corto || p.nombre);
+    if (!sels.length) return [{ n, prod: nombre(n), sab: '' }];
+    const cuenta = new Map();
+    sels.forEach(s => cuenta.set(s, (cuenta.get(s) || 0) + 1));
+    return [...cuenta].map(([s, k]) => {
+      const o = opcion(x, s); const ex = conExtra ? extraDe(x, s) : 0;
+      const extra = ex ? `+${money(ex)}${k > 1 ? ' c/u' : ''}` : '';
+      if (g && g.soloOpcion) return { n: k, prod: o.nombre, sab: '', extra };
+      return { n: k, prod: nombre(k), sab: o.nombre, extra, col: g && g.etiqueta ? g.etiqueta : 'Sabor' };
+    });
+  }
+  function tablaPedido(filas) {
+    const cols = [...new Set(filas.filter(f => f.sab).map(f => f.col))];
+    return `<div class="l-prods${cols.length ? '' : ' uno'}">
+            <div class="l-cols"><span>Cantidad</span>${cols.length ? `<span>${esc(cols.join(' / '))}</span>` : ''}</div>
+            ${filas.map(f => `<div class="l-fila">
+              <div class="l-cant"><span class="l-x">${f.n}X</span>${esc(f.prod)}${f.extra && !f.sab ? ` <small class="l-ex">${esc(f.extra)}</small>` : ''}</div>
+              ${cols.length ? `<div class="l-sab">${f.sab ? esc(f.sab) + (f.extra ? `<small>${esc(f.extra)}</small>` : '') : ''}</div>` : ''}
+            </div>`).join('')}
+          </div>`;
   }
   function limpiar() {
     const ok = {};
@@ -915,28 +929,16 @@
         <button type="button" data-action="swap">Cambiar a ${esc(s.c.nombre)}</button></div>` : '') +
       keys.map(k => {
         const it = itemInfo(k); const q = state.pedido[k];
-        if (it.prods) return `<div class="line l-combo">
+        const combo = !!it.prods;
+        return `<div class="line l-combo">
           <div class="thumb${it.img ? '' : ' noimg'}" data-e="${esc(it.e)}">${imgHTML(it.img, 58, 58, false)}</div>
           <div>
-            <div class="l-name">${esc(it.nombre)}</div>
+            <div class="l-name">${combo ? `<span class="l-x">${q}X</span>` : ''}${esc(it.nombre)}</div>
             ${it.nota ? `<div class="l-nota">${esc(it.nota)}</div>` : ''}
           </div>
           ${control(k, it.nombre, 'mini', true)}
-          <div class="l-prods">${it.prods.map(b => `<div class="l-prod">
-            <div class="l-ptit">${esc(b.titulo)}</div>
-            <div class="l-pdet">${b.lineas.map(([a, v]) => `<span>${esc(a)}: <b>${esc(v)}</b></span>`).join('')}</div>
-          </div>`).join('')}</div>
+          ${tablaPedido(combo ? it.prods : it.filas(q))}
           <div class="l-sub">${q} × ${money(it.precio)} = <b>${money(q * it.precio)}</b></div>
-        </div>`;
-        return `<div class="line">
-          <div class="thumb${it.img ? '' : ' noimg'}" data-e="${esc(it.e)}">${imgHTML(it.img, 58, 58, false)}</div>
-          <div>
-            <div class="l-name">${esc(it.nombre)}</div>
-            ${it.partes ? `<div class="l-det">${it.partes.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : it.detalle ? `<div class="l-det">${esc(it.detalle)}</div>` : ''}
-            ${it.nota ? `<div class="l-nota">${esc(it.nota)}</div>` : ''}
-            <div class="l-sub">${q} × ${money(it.precio)} = <b>${money(q * it.precio)}</b></div>
-          </div>
-          ${control(k, it.nombre, 'mini', true)}
         </div>`;
       }).join('');
     $('#shFoot').innerHTML = `
