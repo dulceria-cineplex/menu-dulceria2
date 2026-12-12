@@ -400,7 +400,7 @@
         <h1>¿Qué se te <span>antoja</span> hoy?</h1>
         <p>Elige mientras haces fila y llega a caja con tu cuenta lista.</p>
       </div>
-      <div class="hero-art" aria-hidden="true"><img src="img/pal-g.webp" alt="" width="483" height="640"></div>
+      <div class="hero-art" aria-hidden="true"><img src="img/panda.webp" alt="" width="640" height="640"></div>
     </section>
   </div>
 
@@ -567,7 +567,14 @@
   }
   /* ---------- Sabores ---------- */
   const SAB = typeof SABORES !== 'undefined' ? SABORES : {};
-  const opcionesDe = id => { const p = PRODUCTOS[id]; const g = p && p.sabores && SAB[p.sabores]; return g && g.opciones && g.opciones.length ? g.opciones : null; };
+  // Una opción con "extra: null" tiene precio pendiente y no se muestra. Con menos de 2 opciones no hay nada que elegir.
+  const opcionesDe = id => {
+    const p = PRODUCTOS[id]; const g = p && p.sabores && SAB[p.sabores];
+    const o = g && g.opciones ? g.opciones.filter(x => x.extra !== null) : [];
+    return o.length > 1 ? o : null;
+  };
+  // Opciones al pedir el producto suelto: los grupos "soloCombos" (extras de nachos y hot dog) solo salen en combos.
+  const opcionesItem = id => { const p = PRODUCTOS[id]; const g = p && p.sabores && SAB[p.sabores]; return g && g.soloCombos ? null : opcionesDe(id); };
   const opcion = (id, s) => { const o = opcionesDe(id); return o ? (o.find(x => x.id === s) || o[0]) : null; };
   const saborValido = (id, s) => opcion(id, s).id;
   const grupoDe = id => { const p = PRODUCTOS[id]; return (p && p.sabores && SAB[p.sabores]) || null; };
@@ -581,17 +588,13 @@
     if (g && g.enNombre && sels.every(s => s === sels[0])) return etiqueta(x, n, true) + saborEnNombre(x, sels[0]);
     return `${etiqueta(x, n, true)} (${nombres.join(', ')})`;
   }
-  const tienePrecioVariable = id => { const p = PRODUCTOS[id]; const o = opcionesDe(id); return !!(p && p.extraSabor && o && o.some(x => x.conExtra)); };
+  const tienePrecioVariable = id => { const o = opcionesDe(id); return !!(o && o.some(x => extraDe(id, x.id) > 0)); };
   const comboPrecioVariable = c => !!CONFIG.extraSaborEnCombos && c.incluye.some(([x]) => tienePrecioVariable(x));
-  const extraDe = (id, s) => { const p = PRODUCTOS[id]; const o = opcion(id, s); return p && p.extraSabor && o && o.conExtra ? p.extraSabor : 0; };
-  function textoExtra(id) {
-    const o = opcionesDe(id); const p = PRODUCTOS[id];
-    if (!o || !p || !p.extraSabor) return '';
-    const n = o.filter(x => x.conExtra).map((x, i) => i ? x.nombre.toLowerCase() : x.nombre);
-    if (!n.length) return '';
-    const lista = n.length > 1 ? n.slice(0, -1).join(', ') + ' o ' + n[n.length - 1] : n[0];
-    return `${lista}: +${money(p.extraSabor)}`;
-  }
+  const extraDe = (id, s) => {
+    const p = PRODUCTOS[id]; const o = opcion(id, s); if (!p || !o) return 0;
+    if (typeof o.extra === 'number') return o.extra;
+    return p.extraSabor && o.conExtra ? p.extraSabor : 0;
+  };
   function parseKey(key) {
     const i = key.indexOf(':'); const t = key.slice(0, i); const rest = key.slice(i + 1);
     const j = rest.indexOf('~');
@@ -600,7 +603,7 @@
   const comboConSabores = c => c.incluye.some(([x]) => opcionesDe(x));
   function tieneOpciones(key) {
     const { t, id } = parseKey(key);
-    if (t === 'i') return !!opcionesDe(id);
+    if (t === 'i') return !!opcionesItem(id);
     const c = COMBOS.find(x => x.id === id);
     return !!(c && comboConSabores(c));
   }
@@ -619,7 +622,7 @@
     c.incluye.forEach(([x], i) => (elec[i] || []).slice().sort().forEach(s => partes.push(x + '.' + s)));
     return 'c:' + c.id + (partes.length ? '~' + partes.join(',') : '');
   }
-  const claveItem = (id, s) => 'i:' + id + (opcionesDe(id) ? '~' + saborValido(id, s) : '');
+  const claveItem = (id, s) => 'i:' + id + (opcionesItem(id) ? '~' + saborValido(id, s) : '');
   function canonica(key) {
     const { t, id, sel } = parseKey(key);
     if (t === 'c') { const c = COMBOS.find(x => x.id === id); return c ? claveCombo(c, eleccionesCombo(c, sel)) : key; }
@@ -650,7 +653,7 @@
     }
     const p = PRODUCTOS[id];
     if (t !== 'i' || !p || p.soloCombo) return null;
-    if (!opcionesDe(id)) return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img };
+    if (!opcionesItem(id)) return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img };
     const extra = extraDe(id, sel); const g = grupoDe(id);
     const det = g && g.enNombre ? (extra ? `+${money(extra)} por sabor` : '') : opcion(id, sel).nombre + (extra ? ` · +${money(extra)}` : '');
     return { nombre: nombreProd(id, sel), precio: p.precio + extra, e: p.e, img: p.img, detalle: det };
@@ -668,7 +671,7 @@
         const ex = usaExtra ? extraDe(x, s) : 0;
         return opcion(x, s).nombre + (k > 1 ? ` ×${k}` : '') + (ex ? ` (+${money(ex)}${k > 1 ? ' c/u' : ''})` : '');
       });
-      lineas.push([g && g.soloOpcion ? 'Elegido' : (cuenta.size > 1 ? 'Sabores' : 'Sabor'), lista.join(', ')]);
+      lineas.push([g && g.etiqueta ? g.etiqueta : g && g.soloOpcion ? 'Elegido' : (cuenta.size > 1 ? 'Sabores' : 'Sabor'), lista.join(', ')]);
     }
     return { titulo, lineas };
   }
@@ -767,7 +770,6 @@
     const tags = [];
     if (c.id === top) tags.push('<span class="tag tag-gold">Mayor ahorro</span>');
     if (c.incluye.some(([id]) => id === 'boleto')) tags.push('<span class="tag tag-violet">Incluye entradas</span>');
-    const extraCombo = CONFIG.extraSaborEnCombos ? c.incluye.map(([x]) => textoExtra(x) && `${PRODUCTOS[x].corto || PRODUCTOS[x].nombre} de ${textoExtra(x).charAt(0).toLowerCase()}${textoExtra(x).slice(1)}`).filter(Boolean)[0] : '';
     return `<article class="card combo reveal${cantidadTarjeta(key) ? ' in-cart' : ''}" style="--i:${Math.min(i, 6)}" data-card="${esc(key)}">
       <div class="media${c.img ? '' : ' noimg'}" data-e="🍿">
         ${tags.length ? `<div class="tags">${tags.join('')}</div>` : ''}
@@ -776,7 +778,6 @@
       <div class="body">
         <h3 class="c-name">${esc(c.nombre)}</h3>
         <ul class="items">${c.incluye.map(([id, n]) => `<li>${esc(etiqueta(id, n))}</li>`).join('')}</ul>
-        ${extraCombo ? `<p class="p-extra">${esc(extraCombo)}</p>` : ''}
         ${a ? `<span class="save">Ahorras ${money(a)}*</span>` : ''}
         ${nota ? `<p class="nota">${I.clock}<span>${esc(nota)}</span></p>` : ''}
         <div class="foot">${priceHTML(c.precio, comboPrecioVariable(c))}${ctlHTML(key, c.nombre, 'pill')}</div>
@@ -786,13 +787,12 @@
   function prodCard(id, p, i) {
     const key = 'i:' + id;
     const escala = { 'pal-m': 0.9, 'pal-c': 0.8 }[id] || 1;
-    const extra = textoExtra(id);
     return `<article class="card prod reveal${cantidadTarjeta(key) ? ' in-cart' : ''}" style="--i:${Math.min(i, 6)};--s:${escala}" data-card="${esc(key)}">
       <div class="media${p.img ? '' : ' noimg'}" data-e="${esc(p.e)}">
         ${imgHTML(p.img, 300, 270, true)}
         ${ctlHTML(key, nombreProd(id), 'round', 'ctl-float')}
       </div>
-      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, tienePrecioVariable(id))}${extra ? `<p class="p-extra">${esc(extra)}</p>` : ''}</div>
+      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, !!opcionesItem(id) && tienePrecioVariable(id))}</div>
     </article>`;
   }
   function seccion(id, kicker, titulo, n, gridCls, cards) {
@@ -1009,7 +1009,7 @@
     const { t, id } = parseKey(base);
     let titulo, desc, precioBase; const grupos = [];
     if (t === 'i') {
-      const p = PRODUCTOS[id]; if (!p || !opcionesDe(id)) return;
+      const p = PRODUCTOS[id]; if (!p || !opcionesItem(id)) return;
       titulo = p.nombre; desc = grupoDe(id).soloOpcion ? 'Elige cuál quieres.' : 'Elige el sabor.'; precioBase = p.precio;
       grupos.push({ prod: id, idx: 0, titulo: (SAB[p.sabores] && SAB[p.sabores].titulo) || 'Sabor', extra: true });
     } else {
@@ -1018,7 +1018,7 @@
       c.incluye.forEach(([x, n], i) => {
         const p = PRODUCTOS[x]; if (!opcionesDe(x)) return;
         const tit = (grupoDe(x) && grupoDe(x).soloOpcion && grupoDe(x).titulo) || p.corto || p.nombre;
-        for (let j = 0; j < n; j++) grupos.push({ prod: x, idx: i, titulo: tit + (n > 1 ? ' ' + (j + 1) : ''), extra: !!CONFIG.extraSaborEnCombos });
+        for (let j = 0; j < n; j++) grupos.push({ prod: x, idx: i, titulo: tit + (n > 1 ? ` (${j + 1} de ${n})` : ''), extra: !!CONFIG.extraSaborEnCombos });
       });
     }
     opc = { base, t, id, grupos, precioBase, abridor: abridorEl };
