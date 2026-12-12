@@ -30,22 +30,35 @@ const CONFIG = {
 
 const CATEGORIAS = ['Palomitas', 'Bebidas', 'Alimentos', 'Dulces', 'Extras'];
 
-// Sabores que se eligen al agregar refrescos y palomitas (sueltos o dentro de un combo).
+// Opciones que se eligen al agregar refrescos, palomitas y dulces (sueltos o dentro de un combo).
 // El primero de cada lista es el que sale marcado.
-// "conExtra: true" = ese sabor cobra el "extraSabor" del producto (hoy solo las palomitas grandes, +$25).
+// "conExtra: true" = esa opción cobra el "extraSabor" del producto (hoy solo las palomitas grandes, +$25).
+// "enNombre: true" = el primer sabor se muestra en el nombre del producto (ej. "Palomitas grandes de mantequilla").
+// "img" = foto que sale en la ventana para elegir. Si no hay foto, sale el emoji del producto.
 const SABORES = {
-  palomitas: { titulo: 'Sabor', opciones: [
-    { id: 'naturales', nombre: 'Naturales' },
+  palomitas: { titulo: 'Sabor', enNombre: true, opciones: [
+    { id: 'mantequilla', nombre: 'Mantequilla' },
     { id: 'caramelo', nombre: 'Caramelo', conExtra: true },
     { id: 'queso', nombre: 'Queso', conExtra: true },
     { id: 'enchiladas', nombre: 'Enchiladas', conExtra: true },
   ] },
   refresco: { titulo: 'Sabor', opciones: [
-    { id: 'coca', nombre: 'Coca-Cola Original' },
-    { id: 'coca-zero', nombre: 'Coca-Cola Zero' },
-    { id: 'sprite', nombre: 'Sprite' },
-    { id: 'sidral', nombre: 'Sidral Mundet' },
-    { id: 'fanta', nombre: 'Fanta' },
+    { id: 'coca', nombre: 'Coca-Cola Original', img: 'img/opc-coca.webp' },
+    { id: 'coca-zero', nombre: 'Coca-Cola Zero', img: 'img/opc-coca-zero.webp' },
+    { id: 'sprite', nombre: 'Sprite', img: 'img/opc-sprite.webp' },
+    { id: 'sidral', nombre: 'Sidral Mundet', img: 'img/opc-sidral.webp' },
+    { id: 'fanta', nombre: 'Fanta', img: 'img/opc-fanta.webp' },
+  ] },
+  // "soloOpcion: true" = en el pedido se muestra solo el nombre elegido (ej. "Kinder Bueno").
+  dulces: { titulo: 'Chocolate o dulce', soloOpcion: true, opciones: [
+    { id: 'kinder-delice', nombre: 'Kinder Délice', img: '' },
+    { id: 'kinder-bueno', nombre: 'Kinder Bueno', img: 'img/opc-kinder-bueno.webp' },
+    { id: 'mms-choc', nombre: 'M&M’s chocolate', img: 'img/opc-mms-choc.webp' },
+    { id: 'mms-cac', nombre: 'M&M’s cacahuate', img: 'img/opc-mms-cac.webp' },
+    { id: 'snickers', nombre: 'Snickers', img: '' },
+    { id: 'milkyway', nombre: 'Milky Way', img: '' },
+    { id: 'kitkat', nombre: 'KitKat', img: 'img/opc-kitkat.webp' },
+    { id: 'skwinkles', nombre: 'Skwinkles', img: 'img/opc-skwinkles.webp' },
   ] },
 };
 
@@ -63,12 +76,12 @@ const PRODUCTOS = {
   'hd-tq':   { nombre: 'Hot Dog T/Q', e: '🌭', precio: 90, cat: 'Alimentos', img: 'img/hd-tq.webp' },
   'papas-l': { nombre: 'Papas Locas', e: '🌶️', precio: 65, cat: 'Alimentos', img: 'img/papas-l.webp' },
   'papas':   { nombre: 'Papas 90 g',  e: '🥔', precio: 60, cat: 'Alimentos', img: 'img/papas.webp' },
-  'choc':    { nombre: 'Chocolates',     e: '🍫', precio: 50, cat: 'Dulces', img: 'img/choc.webp' },
+  'choc':    { nombre: 'Chocolates',     e: '🍫', precio: 50, cat: 'Dulces', img: 'img/choc.webp', sabores: 'dulces' },
   'queso':   { nombre: 'Extra de queso', e: '🫕', precio: 25, cat: 'Extras', img: 'img/queso.webp' },
   // Solo vienen dentro de combos (no se venden sueltos en este menú)
-  'golosina': { nombre: 'Golosina', plural: 'Golosinas', e: '🍬', soloCombo: true },
-  'holanda':  { nombre: 'Holanda', e: '🍦', soloCombo: true },
-  'boleto':   { nombre: 'Boleto de cine', plural: 'Boletos de cine', e: '🎟️', soloCombo: true },
+  'golosina': { nombre: 'Chocolate o dulce a elegir', plural: 'Chocolates o dulces a elegir', e: '🍫', soloCombo: true, sabores: 'dulces' },
+  'holanda':  { nombre: 'Producto Holanda a elegir', e: '🍦', soloCombo: true },
+  'boleto':   { nombre: 'Entrada', plural: 'Entradas', e: '🎟️', soloCombo: true },
   'vaso-dooms': { nombre: 'Vaso DOOMS con hielo', e: '🥤', soloCombo: true },
   'item5':    { nombre: 'Item 5 (LLAV)', e: '🔑', soloCombo: true },
 };
@@ -96,11 +109,15 @@ const COMBOS = [
   { id: 'nachos',  grupo: 'Megacombos', nombre: 'Megacombo Nachos', precio: 305, img: 'img/combo-nachos.webp', incluye: [['pal-g',1],['ref',2],['nachos',2]] },
   { id: 'mm',      grupo: 'Megacombos', nombre: 'Megacombo M&M’s',  precio: 290, img: 'img/combo-mm.webp',     incluye: [['pal-g',2],['ref',2],['golosina',1]] },
   { id: 'matinee', grupo: 'Con boleto', nombre: 'Combo Matinée', precio: 130, img: 'img/combo-matinee.webp', incluye: [['pal-m',1],['ref',1],['boleto',1]],
+    // Solo se muestra sábados (6) y domingos (0) antes de la 1:00 p.m. (hora del celular de quien ve el menú).
+    horario: { dias: [6, 0], hasta: '13:00' },
     nota: {
       general:     'Válido únicamente sábados y domingos en funciones antes de la 1:00 p.m.',
       atlacomulco: 'Únicamente sábados y domingos · Sala premium · Funciones antes de la 1:00 p.m.',
     } },
   { id: 'estreno', grupo: 'Con boleto', nombre: 'Combo Estreno', precio: 210, img: 'img/combo-estreno.webp', incluye: [['pal-g',1],['ref',2],['boleto',2]],
+    // Solo se muestra los jueves (4).
+    horario: { dias: [4] },
     nota: {
       general:     'Válido únicamente los jueves.',
       atlacomulco: 'Únicamente los jueves · Solo aplica para sala premium',
