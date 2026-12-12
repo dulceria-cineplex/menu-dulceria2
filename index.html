@@ -153,6 +153,7 @@
 
   .price{font-family:var(--display);font-weight:400;font-size:38px;line-height:.9;color:var(--gold-l);letter-spacing:.4px;display:flex;align-items:flex-start;white-space:nowrap}
   .price .cur{font-size:.56em;margin:.1em 1px 0 0;color:var(--gold)}
+  .price .desde{font-family:var(--font);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);align-self:center;margin-right:6px}
 
   /* Combos */
   .combo-grid{display:grid;grid-template-columns:1fr;gap:14px}
@@ -246,20 +247,21 @@
   .sh-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 20px 10px}
   .sh-foot{padding:14px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(124,58,237,.10),transparent)}
   @media (min-width:1060px){
-    .sheet{left:auto;top:0;width:450px;max-height:none;border-radius:26px 0 0 26px;border-top:0;border-left:1px solid var(--line-2);transform:translateX(105%)}
+    .sheet{left:auto;top:0;width:520px;max-height:none;border-radius:26px 0 0 26px;border-top:0;border-left:1px solid var(--line-2);transform:translateX(105%)}
     .sh-grip{display:none}
     .sh-head{padding-top:20px}
   }
-  .line{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+  .line{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
   .line:last-child{border-bottom:0}
-  .thumb{width:58px;height:58px;border-radius:14px;background:radial-gradient(70% 70% at 50% 55%,rgba(124,58,237,.38),transparent 75%),#1a1224;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .thumb{width:64px;height:64px;border-radius:14px;background:radial-gradient(70% 70% at 50% 55%,rgba(124,58,237,.38),transparent 75%),#1a1224;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .thumb img{width:100%;height:100%;object-fit:contain;padding:4px}
   .thumb.noimg img{display:none}
   .thumb.noimg::before{content:attr(data-e);font-size:26px}
-  .l-name{font-weight:800;font-size:14.5px;line-height:1.25}
-  .l-det{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
-  .l-nota{font-size:11.5px;color:var(--gold-l);margin-top:3px;line-height:1.35}
-  .l-sub{font-size:12.5px;color:var(--muted);margin-top:5px}
+  .l-name{font-weight:800;font-size:18px;line-height:1.2}
+  .l-det{font-size:15px;color:var(--text);opacity:.88;margin-top:5px;line-height:1.4}
+  .l-det span{display:block}
+  .l-nota{font-size:13px;color:var(--gold-l);margin-top:4px;line-height:1.35}
+  .l-sub{font-size:14px;color:var(--muted);margin-top:6px}
   .l-sub b{color:var(--text)}
   .sug{margin:12px 0 4px;border-radius:16px;padding:12px 14px;background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.45);display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
   .sug .ic{color:var(--mint);width:22px;height:22px}
@@ -323,7 +325,7 @@
   .opt-modal .m-title{font-size:40px;margin:4px 0 6px;padding-right:48px}
   .opt-modal .m-desc{margin-bottom:14px}
   .o-group{border:0;margin:0 0 16px;padding:0;min-width:0}
-  .o-group legend{padding:0;margin:0 0 8px;font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .o-group legend{padding:0;margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
   .o-opts{display:flex;flex-wrap:wrap;gap:8px}
   .o-opt{position:relative;cursor:pointer}
   .o-opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
@@ -333,6 +335,13 @@
   .o-opt input:checked + span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span small{color:var(--ink)}
   .o-opt input:focus-visible + span{outline:2px solid var(--gold-l);outline-offset:3px}
+  .o-opts.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .o-opts.fotos .o-opt span{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;border-radius:16px;padding:8px 6px 9px;text-align:center;font-size:12.5px;line-height:1.2;height:100%}
+  .o-foto{font-style:normal;width:72px;height:72px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px;flex:none}
+  .o-foto img{width:100%;height:100%;object-fit:contain}
+  .o-foto.noimg{background:rgba(255,255,255,.06)}
+  .o-foto.noimg img{display:none}
+  .o-foto.noimg::before{content:attr(data-e)}
   .o-add{width:100%;height:50px;font-size:15px;margin-top:4px}
   .p-extra{margin:6px 0 0;font-size:11.5px;line-height:1.35;font-weight:700;color:var(--gold-l)}
   .combo .p-extra{margin-top:8px;font-size:12px}
@@ -505,7 +514,18 @@
 
   const cineActual = () => CONFIG.cines.find(c => c.id === state.cine) || CONFIG.cines[0];
   const variante = () => cineActual().variante;
-  const combosDisponibles = () => COMBOS.filter(c => !c.soloEn || c.soloEn.includes(variante()));
+  // Combos con horario (ej. con boleto): solo se muestran el día y antes de la hora que dice datos.js.
+  function enHorario(c, ahora) {
+    const hz = c.horario; if (!hz) return true;
+    const t = ahora || new Date();
+    if (hz.dias && !hz.dias.includes(t.getDay())) return false;
+    const min = s => { const [a, b] = String(s).split(':').map(Number); return a * 60 + (b || 0); };
+    const m = t.getHours() * 60 + t.getMinutes();
+    if (hz.desde && m < min(hz.desde)) return false;
+    if (hz.hasta && m >= min(hz.hasta)) return false;
+    return true;
+  }
+  const combosDisponibles = () => COMBOS.filter(c => (!c.soloEn || c.soloEn.includes(variante())) && enHorario(c));
   const notaDe = c => c.nota ? (c.nota[variante()] || c.nota.general || '') : '';
 
   /* ---------- Precios y pedido ---------- */
@@ -526,16 +546,29 @@
     for (const c of combosDisponibles()) { const a = ahorroCombo(c); if (a && a > max) { max = a; best = c.id; } }
     return best;
   }
-  function etiqueta(id, n) {
+  function etiqueta(id, n, sinSabor) {
     const p = PRODUCTOS[id];
     const base = p.corto || p.nombre;
-    return n > 1 ? `${n} ${p.plural || base}` : base;
+    return (n > 1 ? `${n} ${p.plural || base}` : base) + (sinSabor ? '' : saborEnNombre(id));
   }
   /* ---------- Sabores ---------- */
   const SAB = typeof SABORES !== 'undefined' ? SABORES : {};
   const opcionesDe = id => { const p = PRODUCTOS[id]; const g = p && p.sabores && SAB[p.sabores]; return g && g.opciones && g.opciones.length ? g.opciones : null; };
   const opcion = (id, s) => { const o = opcionesDe(id); return o ? (o.find(x => x.id === s) || o[0]) : null; };
   const saborValido = (id, s) => opcion(id, s).id;
+  const grupoDe = id => { const p = PRODUCTOS[id]; return (p && p.sabores && SAB[p.sabores]) || null; };
+  // " de mantequilla": el primer sabor en el nombre, para las listas con "enNombre".
+  const saborEnNombre = (id, s) => { const g = grupoDe(id); return g && g.enNombre && opcionesDe(id) ? ' de ' + opcion(id, s).nombre.toLowerCase() : ''; };
+  const nombreProd = (id, s) => PRODUCTOS[id].nombre + saborEnNombre(id, s);
+  // Lo elegido de un renglón del combo, como se lee en el pedido.
+  function textoEleccion(x, n, sels) {
+    const g = grupoDe(x); const nombres = sels.map(s => opcion(x, s).nombre);
+    if (g && g.soloOpcion) return nombres.join(', ');
+    if (g && g.enNombre && sels.every(s => s === sels[0])) return etiqueta(x, n, true) + saborEnNombre(x, sels[0]);
+    return `${etiqueta(x, n, true)} (${nombres.join(', ')})`;
+  }
+  const tienePrecioVariable = id => { const p = PRODUCTOS[id]; const o = opcionesDe(id); return !!(p && p.extraSabor && o && o.some(x => x.conExtra)); };
+  const comboPrecioVariable = c => !!CONFIG.extraSaborEnCombos && c.incluye.some(([x]) => tienePrecioVariable(x));
   const extraDe = (id, s) => { const p = PRODUCTOS[id]; const o = opcion(id, s); return p && p.extraSabor && o && o.conExtra ? p.extraSabor : 0; };
   function textoExtra(id) {
     const o = opcionesDe(id); const p = PRODUCTOS[id];
@@ -595,15 +628,17 @@
       const partes = c.incluye.map(([x, n], i) => {
         if (!elec[i].length) return etiqueta(x, n);
         if (CONFIG.extraSaborEnCombos) extra += elec[i].reduce((a, s) => a + extraDe(x, s), 0);
-        return `${etiqueta(x, n)} (${elec[i].map(s => opcion(x, s).nombre).join(', ')})`;
+        return textoEleccion(x, n, elec[i]);
       });
-      return { nombre: c.nombre, precio: c.precio + extra, e: '🍿', img: c.img, nota: notaDe(c), detalle: partes.join(' · ') + (extra ? ` · Sabor +${money(extra)}` : '') };
+      if (extra) partes.push(`Sabor +${money(extra)}`);
+      return { nombre: c.nombre, precio: c.precio + extra, e: '🍿', img: c.img, nota: notaDe(c), detalle: partes.join(' · '), partes };
     }
     const p = PRODUCTOS[id];
     if (t !== 'i' || !p || p.soloCombo) return null;
     if (!opcionesDe(id)) return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img };
-    const extra = extraDe(id, sel);
-    return { nombre: p.nombre, precio: p.precio + extra, e: p.e, img: p.img, detalle: opcion(id, sel).nombre + (extra ? ` · +${money(extra)}` : '') };
+    const extra = extraDe(id, sel); const g = grupoDe(id);
+    const det = g && g.enNombre ? (extra ? `+${money(extra)} por sabor` : '') : opcion(id, sel).nombre + (extra ? ` · +${money(extra)}` : '');
+    return { nombre: nombreProd(id, sel), precio: p.precio + extra, e: p.e, img: p.img, detalle: det };
   }
   function limpiar() {
     const ok = {};
@@ -665,7 +700,7 @@
   }
 
   /* ---------- Piezas de interfaz ---------- */
-  const priceHTML = n => `<div class="price" aria-label="${money(n)}"><span class="cur" aria-hidden="true">$</span><span aria-hidden="true">${Number(n).toLocaleString('es-MX')}</span></div>`;
+  const priceHTML = (n, desde) => `<div class="price" aria-label="${desde ? 'Desde ' : ''}${money(n)}">${desde ? '<span class="desde" aria-hidden="true">Desde</span>' : ''}<span class="cur" aria-hidden="true">$</span><span aria-hidden="true">${Number(n).toLocaleString('es-MX')}</span></div>`;
   const imgHTML = (src, w, h, lazy) => src ? `<img src="${esc(src)}" alt="" ${lazy ? 'loading="lazy" ' : ''}decoding="async" width="${w}" height="${h}">` : '';
 
   function control(key, label, variant, exacto) {
@@ -699,7 +734,7 @@
     const nota = notaDe(c);
     const tags = [];
     if (c.id === top) tags.push('<span class="tag tag-gold">Mayor ahorro</span>');
-    if (c.incluye.some(([id]) => id === 'boleto')) tags.push('<span class="tag tag-violet">Incluye boleto</span>');
+    if (c.incluye.some(([id]) => id === 'boleto')) tags.push('<span class="tag tag-violet">Incluye entradas</span>');
     const extraCombo = CONFIG.extraSaborEnCombos ? c.incluye.map(([x]) => textoExtra(x) && `${PRODUCTOS[x].corto || PRODUCTOS[x].nombre} de ${textoExtra(x).charAt(0).toLowerCase()}${textoExtra(x).slice(1)}`).filter(Boolean)[0] : '';
     return `<article class="card combo reveal${cantidadTarjeta(key) ? ' in-cart' : ''}" style="--i:${Math.min(i, 6)}" data-card="${esc(key)}">
       <div class="media${c.img ? '' : ' noimg'}" data-e="🍿">
@@ -712,7 +747,7 @@
         ${extraCombo ? `<p class="p-extra">${esc(extraCombo)}</p>` : ''}
         ${a ? `<span class="save">Ahorras ${money(a)}*</span>` : ''}
         ${nota ? `<p class="nota">${I.clock}<span>${esc(nota)}</span></p>` : ''}
-        <div class="foot">${priceHTML(c.precio)}${ctlHTML(key, c.nombre, 'pill')}</div>
+        <div class="foot">${priceHTML(c.precio, comboPrecioVariable(c))}${ctlHTML(key, c.nombre, 'pill')}</div>
       </div>
     </article>`;
   }
@@ -723,9 +758,9 @@
     return `<article class="card prod reveal${cantidadTarjeta(key) ? ' in-cart' : ''}" style="--i:${Math.min(i, 6)};--s:${escala}" data-card="${esc(key)}">
       <div class="media${p.img ? '' : ' noimg'}" data-e="${esc(p.e)}">
         ${imgHTML(p.img, 300, 270, true)}
-        ${ctlHTML(key, p.nombre, 'round', 'ctl-float')}
+        ${ctlHTML(key, nombreProd(id), 'round', 'ctl-float')}
       </div>
-      <div class="body"><h3 class="p-name">${esc(p.nombre)}</h3>${priceHTML(p.precio)}${extra ? `<p class="p-extra">${esc(extra)}</p>` : ''}</div>
+      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, tienePrecioVariable(id))}${extra ? `<p class="p-extra">${esc(extra)}</p>` : ''}</div>
     </article>`;
   }
   function seccion(id, kicker, titulo, n, gridCls, cards) {
@@ -749,7 +784,7 @@
       if (!cs.length) return;
       const id = 'sec-' + norm(g).replace(/\s+/g, '-');
       const chip = g === 'Con boleto' ? 'Con boleto' : titulo;
-      const kicker = g === 'Con boleto' ? 'Incluyen boleto de cine' : 'Dulcería';
+      const kicker = g === 'Con boleto' ? 'Incluyen entradas' : 'Dulcería';
       secciones.push({ id, chip });
       html += seccion(id, kicker, titulo, cs.length, 'combo-grid', cs.map((c, i) => comboCard(c, i, top)).join(''));
     });
@@ -849,7 +884,7 @@
           <div class="thumb${it.img ? '' : ' noimg'}" data-e="${esc(it.e)}">${imgHTML(it.img, 58, 58, false)}</div>
           <div>
             <div class="l-name">${esc(it.nombre)}</div>
-            ${it.detalle ? `<div class="l-det">${esc(it.detalle)}</div>` : ''}
+            ${it.partes ? `<div class="l-det">${it.partes.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : it.detalle ? `<div class="l-det">${esc(it.detalle)}</div>` : ''}
             ${it.nota ? `<div class="l-nota">${esc(it.nota)}</div>` : ''}
             <div class="l-sub">${q} × ${money(it.precio)} = <b>${money(q * it.precio)}</b></div>
           </div>
@@ -930,24 +965,29 @@
     let titulo, desc, precioBase; const grupos = [];
     if (t === 'i') {
       const p = PRODUCTOS[id]; if (!p || !opcionesDe(id)) return;
-      titulo = p.nombre; desc = 'Elige el sabor.'; precioBase = p.precio;
+      titulo = p.nombre; desc = grupoDe(id).soloOpcion ? 'Elige cuál quieres.' : 'Elige el sabor.'; precioBase = p.precio;
       grupos.push({ prod: id, idx: 0, titulo: (SAB[p.sabores] && SAB[p.sabores].titulo) || 'Sabor', extra: true });
     } else {
       const c = combosDisponibles().find(x => x.id === id); if (!c) return;
-      titulo = c.nombre; desc = 'Elige los sabores de tu combo.'; precioBase = c.precio;
+      titulo = c.nombre; desc = 'Elige lo que lleva tu combo.'; precioBase = c.precio;
       c.incluye.forEach(([x, n], i) => {
         const p = PRODUCTOS[x]; if (!opcionesDe(x)) return;
-        for (let j = 0; j < n; j++) grupos.push({ prod: x, idx: i, titulo: (p.corto || p.nombre) + (n > 1 ? ' ' + (j + 1) : ''), extra: !!CONFIG.extraSaborEnCombos });
+        const tit = (grupoDe(x) && grupoDe(x).soloOpcion && grupoDe(x).titulo) || p.corto || p.nombre;
+        for (let j = 0; j < n; j++) grupos.push({ prod: x, idx: i, titulo: tit + (n > 1 ? ' ' + (j + 1) : ''), extra: !!CONFIG.extraSaborEnCombos });
       });
     }
     opc = { base, t, id, grupos, precioBase, abridor: abridorEl };
     $('#oTitle').textContent = titulo;
     $('#oDesc').textContent = desc;
-    $('#oGroups').innerHTML = grupos.map((g, gi) => `<fieldset class="o-group"><legend>${esc(g.titulo)}</legend><div class="o-opts">` +
-      opcionesDe(g.prod).map((o, oi) => {
+    $('#oGroups').innerHTML = grupos.map((g, gi) => {
+      const ops = opcionesDe(g.prod); const fotos = ops.some(o => 'img' in o); const e = PRODUCTOS[g.prod].e;
+      return `<fieldset class="o-group"><legend>${esc(g.titulo)}</legend><div class="o-opts${fotos ? ' fotos' : ''}">` +
+      ops.map((o, oi) => {
         const ex = g.extra ? extraDe(g.prod, o.id) : 0;
-        return `<label class="o-opt"><input type="radio" name="og${gi}" value="${esc(o.id)}"${oi === 0 ? ' checked' : ''}><span>${esc(o.nombre)}${ex ? ` <small>+${money(ex)}</small>` : ''}</span></label>`;
-      }).join('') + '</div></fieldset>').join('');
+        const foto = fotos ? `<i class="o-foto${o.img ? '' : ' noimg'}" data-e="${esc(e)}">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" decoding="async" width="72" height="72">` : ''}</i>` : '';
+        return `<label class="o-opt"><input type="radio" name="og${gi}" value="${esc(o.id)}"${oi === 0 ? ' checked' : ''}><span>${foto}${esc(o.nombre)}${ex ? ` <small>+${money(ex)}</small>` : ''}</span></label>`;
+      }).join('') + '</div></fieldset>';
+    }).join('');
     precioOpciones();
     state.optOpen = true;
     $('#optWrap').classList.add('open');
@@ -1067,7 +1107,7 @@
   });
   // Si una imagen no carga, se muestra un ícono en su lugar
   document.addEventListener('error', e => {
-    if (e.target && e.target.tagName === 'IMG') { const m = e.target.closest('.media, .thumb'); if (m) m.classList.add('noimg'); }
+    if (e.target && e.target.tagName === 'IMG') { const m = e.target.closest('.media, .thumb, .o-foto'); if (m) m.classList.add('noimg'); }
   }, true);
   window.addEventListener('hashchange', () => { const c = cineDesdeURL(); if (c && c !== state.cine) elegirCine(c); });
 
@@ -1083,6 +1123,15 @@
   actualizarContadores();
   if (pedirCine) abrirModal(true);
   else try { history.replaceState(null, '', '#' + state.cine); } catch (e) {}
+  // Revisa cada minuto si cambió el día u hora de los combos con horario (ej. con boleto)
+  let firmaHorario = combosDisponibles().map(c => c.id).join();
+  setInterval(() => {
+    const f = combosDisponibles().map(c => c.id).join();
+    if (f === firmaHorario) return;
+    firmaHorario = f;
+    if (state.optOpen) cerrarOpciones();
+    limpiar(); guardar(); renderMain(); refrescar();
+  }, 60000);
 })();
 </script>
 </body>
