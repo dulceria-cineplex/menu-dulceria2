@@ -347,6 +347,8 @@
   .o-opt:hover span{border-color:rgba(245,184,61,.65)}
   .o-opt small{font-size:12px;font-weight:800;color:var(--gold-l)}
   .o-med{font-style:normal;font-size:11.5px;font-weight:700;opacity:.8}
+  .o-opt.fijo{cursor:default}
+  .o-opt.fijo > span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span small{color:var(--ink)}
   .o-opt input:focus-visible + span{outline:2px solid var(--gold-l);outline-offset:3px}
@@ -1008,24 +1010,30 @@
   let opc = null;
   function abrirOpciones(base, abridorEl) {
     const { t, id } = parseKey(base);
-    let titulo, desc, precioBase; const grupos = [];
+    let titulo, desc, precioBase; const grupos = []; const orden = []; // orden: índice de grupo o { fijo, n } para lo que ya va incluido
     if (t === 'i') {
       const p = PRODUCTOS[id]; if (!p || !opcionesItem(id)) return;
       titulo = p.nombre; desc = grupoDe(id).soloOpcion ? 'Elige cuál quieres.' : 'Elige el sabor.'; precioBase = p.precio;
-      grupos.push({ prod: id, idx: 0, titulo: (SAB[p.sabores] && SAB[p.sabores].titulo) || 'Sabor', extra: true });
+      orden.push(0); grupos.push({ prod: id, idx: 0, titulo: (SAB[p.sabores] && SAB[p.sabores].titulo) || 'Sabor', extra: true });
     } else {
       const c = combosDisponibles().find(x => x.id === id); if (!c) return;
-      titulo = c.nombre; desc = 'Elige lo que lleva tu combo.'; precioBase = c.precio;
+      titulo = c.nombre; desc = 'Elige lo que lleva tu combo. Lo que dice "Incluido" ya va en tu combo.'; precioBase = c.precio;
       c.incluye.forEach(([x, n], i) => {
-        const p = PRODUCTOS[x]; if (!opcionesDe(x)) return;
+        const p = PRODUCTOS[x]; if (!p) return; if (!opcionesDe(x)) { orden.push({ fijo: x, n }); return; }
         const tit = (grupoDe(x) && grupoDe(x).soloOpcion && grupoDe(x).titulo) || p.corto || p.nombre;
-        for (let j = 0; j < n; j++) grupos.push({ prod: x, idx: i, titulo: tit + (n > 1 ? ` (${j + 1} de ${n})` : ''), extra: !!CONFIG.extraSaborEnCombos });
+        for (let j = 0; j < n; j++) orden.push(grupos.length), grupos.push({ prod: x, idx: i, titulo: tit + (n > 1 ? ` (${j + 1} de ${n})` : ''), extra: !!CONFIG.extraSaborEnCombos });
       });
     }
     opc = { base, t, id, grupos, precioBase, abridor: abridorEl };
     $('#oTitle').textContent = titulo;
     $('#oDesc').textContent = desc;
-    $('#oGroups').innerHTML = grupos.map((g, gi) => {
+    const fijoHTML = ({ fijo, n }) => {
+      const p = PRODUCTOS[fijo]; const img = p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async" width="72" height="72">` : '';
+      const tarjeta = `<span class="o-opt fijo"><span><i class="o-foto${img ? '' : ' noimg'}" data-e="${esc(p.e)}">${img}</i>${esc(p.corto || p.nombre)} <em class="o-med">Incluido</em></span></span>`;
+      return `<fieldset class="o-group"><legend>${esc(etiqueta(fijo, n, true))}</legend><div class="o-opts fotos">${tarjeta.repeat(n)}</div></fieldset>`;
+    };
+    $('#oGroups').innerHTML = orden.map(o => typeof o === 'number' ? grupoHTML(grupos[o], o) : fijoHTML(o)).join('');
+    function grupoHTML(g, gi) {
       const ops = opcionesDe(g.prod); const fotos = ops.some(o => 'img' in o); const e = PRODUCTOS[g.prod].e; const med = (SAB[PRODUCTOS[g.prod].sabores] || {}).medida;
       return `<fieldset class="o-group"><legend>${esc(g.titulo)}</legend><div class="o-opts${fotos ? ' fotos' : ''}">` +
       ops.map((o, oi) => {
@@ -1033,7 +1041,7 @@
         const foto = fotos ? `<i class="o-foto${o.img ? '' : ' noimg'}" data-e="${esc(e)}">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" decoding="async" width="72" height="72">` : ''}</i>` : '';
         return `<label class="o-opt"><input type="radio" name="og${gi}" value="${esc(o.id)}"${oi === 0 ? ' checked' : ''}><span>${foto}${esc(o.nombre)}${med ? ` <em class="o-med">${esc(med)}</em>` : ''}${ex ? ` <small>+${money(ex)}</small>` : ''}</span></label>`;
       }).join('') + '</div></fieldset>';
-    }).join('');
+    }
     precioOpciones();
     state.optOpen = true;
     $('#optWrap').classList.add('open');
