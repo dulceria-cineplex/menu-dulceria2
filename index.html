@@ -346,6 +346,7 @@
   .o-opt span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13.5px;transition:background .2s,border-color .2s,color .2s}
   .o-opt:hover span{border-color:rgba(245,184,61,.65)}
   .o-opt small{font-size:12px;font-weight:800;color:var(--gold-l)}
+  .o-med{font-style:normal;font-size:11.5px;font-weight:700;opacity:.8}
   .o-opt input:checked + span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span small{color:var(--ink)}
   .o-opt input:focus-visible + span{outline:2px solid var(--gold-l);outline-offset:3px}
@@ -1025,12 +1026,12 @@
     $('#oTitle').textContent = titulo;
     $('#oDesc').textContent = desc;
     $('#oGroups').innerHTML = grupos.map((g, gi) => {
-      const ops = opcionesDe(g.prod); const fotos = ops.some(o => 'img' in o); const e = PRODUCTOS[g.prod].e;
+      const ops = opcionesDe(g.prod); const fotos = ops.some(o => 'img' in o); const e = PRODUCTOS[g.prod].e; const med = (SAB[PRODUCTOS[g.prod].sabores] || {}).medida;
       return `<fieldset class="o-group"><legend>${esc(g.titulo)}</legend><div class="o-opts${fotos ? ' fotos' : ''}">` +
       ops.map((o, oi) => {
         const ex = g.extra ? extraDe(g.prod, o.id) : 0;
         const foto = fotos ? `<i class="o-foto${o.img ? '' : ' noimg'}" data-e="${esc(e)}">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" decoding="async" width="72" height="72">` : ''}</i>` : '';
-        return `<label class="o-opt"><input type="radio" name="og${gi}" value="${esc(o.id)}"${oi === 0 ? ' checked' : ''}><span>${foto}${esc(o.nombre)}${ex ? ` <small>+${money(ex)}</small>` : ''}</span></label>`;
+        return `<label class="o-opt"><input type="radio" name="og${gi}" value="${esc(o.id)}"${oi === 0 ? ' checked' : ''}><span>${foto}${esc(o.nombre)}${med ? ` <em class="o-med">${esc(med)}</em>` : ''}${ex ? ` <small>+${money(ex)}</small>` : ''}</span></label>`;
       }).join('') + '</div></fieldset>';
     }).join('');
     precioOpciones();
