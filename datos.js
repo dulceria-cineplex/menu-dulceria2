@@ -68,7 +68,7 @@ const SABORES = {
   ] },
   hotdog: { titulo: 'Extra', etiqueta: 'Extra', soloCombos: true, opciones: [
     { id: 'normal', nombre: 'Sencillo' },
-    { id: 'tocino-queso', nombre: 'Con tocino y queso', extra: null }, // PENDIENTE: poner el precio
+    { id: 'tocino-queso', nombre: 'Con tocino y queso', extra: 25 },
   ] },
 };
 
