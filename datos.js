@@ -89,7 +89,8 @@ const PRODUCTOS = {
   'choc':    { nombre: 'Chocolates',     e: '🍫', precio: 50, cat: 'Dulces', img: 'img/choc.webp', sabores: 'dulces' },
   'queso':   { nombre: 'Extra de queso', e: '🫕', precio: 25, cat: 'Extras', img: 'img/queso.webp' },
   // "conCombo" = precio especial si se lleva junto con un combo (uno por combo). "excepto" = combos donde no aplica.
-  'palomera-dooms': { nombre: 'Palomera DOOMS', e: '🍿', precio: 299, cat: 'Palomitas', img: 'img/palomera-dooms.webp', conCombo: { precio: 269, excepto: ['estreno', 'matinee'] } },
+  // "texto" sale al elegir el combo y en el pedido; "aviso" es la nota de existencias.
+  'palomera-dooms': { nombre: 'Palomera DOOMS', e: '🍿', precio: 299, cat: 'Palomitas', img: 'img/palomera-dooms.webp', conCombo: { precio: 269, excepto: ['estreno', 'matinee'], texto: 'Con la compra de tu combo puedes agregar la palomera edición limitada de Doomsday a un precio especial.', aviso: 'Existencias limitadas' } },
   // Solo vienen dentro de combos (no se venden sueltos en este menú)
   'golosina': { nombre: 'Chocolate o dulce a elegir', plural: 'Chocolates o dulces a elegir', e: '🍫', soloCombo: true, sabores: 'dulces' },
   'holanda':  { nombre: 'Producto Holanda a elegir', e: '🍦', soloCombo: true },
