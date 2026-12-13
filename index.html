@@ -358,7 +358,11 @@
   .o-promo small{color:var(--mint)}
   .o-promo input:checked + span small{color:var(--ink)}
   .p-promo{margin:6px 0 0;font-size:12px;font-weight:800;color:var(--mint);line-height:1.3}
-  .save-promo{display:block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--gold-l);line-height:1.35}
+  .promo-txt{margin:-2px 0 10px;font-size:14px;line-height:1.4;color:var(--ink)}
+  .aviso-lim{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#ffb3b3;background:rgba(255,122,122,.12);border:1px solid rgba(255,122,122,.5)}
+  .aviso-lim svg{width:14px;height:14px}
+  .sug .aviso-lim{grid-column:2;justify-self:start;margin:0}
+  .l-combo .aviso-lim{margin:6px 0 0}
   .o-opt.fijo > span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span small{color:var(--ink)}
@@ -800,10 +804,7 @@
   const ctlHTML = (key, label, variant, cls) =>
     `<div class="ctl${cls ? ' ' + cls : ''}" data-ctl="${esc(key)}" data-variant="${variant}" data-label="${esc(label)}">${control(key, label, variant)}</div>`;
 
-  function promoHTML(c) {
-    const pr = promoCombo(); if (!aplicaPromo(pr, c)) return '';
-    return `<span class="save-promo">+ ${esc(pr.p.nombre)} a ${money(pr.p.conCombo.precio)} con este combo (ahorras ${money(pr.ahorro)})</span>`;
-  }
+  const avisoPromo = pr => pr.p.conCombo.aviso ? `<span class="aviso-lim">${I.info}${esc(pr.p.conCombo.aviso)}</span>` : '';
   function comboCard(c, i, top) {
     const key = 'c:' + c.id;
     const a = CONFIG.mostrarAhorro ? ahorroCombo(c) : null;
@@ -820,7 +821,6 @@
         <h3 class="c-name">${esc(c.nombre)}</h3>
         <ul class="items">${c.incluye.map(([id, n]) => `<li>${esc(etiqueta(id, n))}</li>`).join('')}</ul>
         ${a ? `<span class="save">Ahorras ${money(a)}*</span>` : ''}
-        ${promoHTML(c)}
         ${nota ? `<p class="nota">${I.clock}<span>${esc(nota)}</span></p>` : ''}
         <div class="foot">${priceHTML(c.precio, comboPrecioVariable(c))}${ctlHTML(key, c.nombre, 'pill')}</div>
       </div>
@@ -943,7 +943,7 @@
     const pr = promoCombo(); if (!pr) return '';
     const libres = combosConPromo(pr) - (state.pedido['i:' + pr.id] || 0);
     if (libres <= 0) return '';
-    return `<div class="sug">${I.bulb}<p>Con tu combo puedes llevar la <b>${esc(pr.p.nombre)}</b> a <b>${money(pr.p.conCombo.precio)}</b> y te ahorras <b>${money(pr.ahorro)}</b>.</p>
+    return `<div class="sug">${I.bulb}<p>${esc(pr.p.conCombo.texto || `Con tu combo puedes llevar la ${pr.p.nombre} a un precio especial.`)}</p>${avisoPromo(pr)}
         <button type="button" data-action="add" data-key="${esc('i:' + pr.id)}">Agregar ${esc(pr.p.nombre)}</button></div>`;
   }
   function renderSheet() {
@@ -974,6 +974,7 @@
           <div>
             <div class="l-name">${combo ? `<span class="l-x">${q} <i>x</i></span>` : ''}${esc(it.nombre)}</div>
             ${it.nota ? `<div class="l-nota">${esc(it.nota)}</div>` : ''}
+            ${(() => { const pr = promoCombo(); return pr && k === 'i:' + pr.id ? avisoPromo(pr) : ''; })()}
           </div>
           ${control(k, it.nombre, 'mini', true)}
           ${tablaPedido(combo ? it.prods : it.filas(q))}
@@ -1075,7 +1076,7 @@
       const tarjeta = `<span class="o-opt fijo"><span><i class="o-foto${img ? '' : ' noimg'}" data-e="${esc(p.e)}">${img}</i>${esc(p.corto || p.nombre)} <em class="o-med">Incluido</em></span></span>`;
       return `<fieldset class="o-group"><legend>${esc(etiqueta(fijo, n, true))}</legend><div class="o-opts fotos">${tarjeta.repeat(n)}</div></fieldset>`;
     };
-    const promoFS = promo ? `<fieldset class="o-group"><legend>¿Agregas la ${esc(promo.p.nombre)}?</legend><div class="o-opts fotos"><label class="o-opt o-promo"><input type="checkbox" id="oPromo"><span><i class="o-foto${promo.p.img ? '' : ' noimg'}" data-e="${esc(promo.p.e)}">${promo.p.img ? `<img src="${esc(promo.p.img)}" alt="" loading="lazy" decoding="async" width="72" height="72">` : ''}</i>${esc(promo.p.nombre)} <small>+${money(promo.p.conCombo.precio)} · ahorras ${money(promo.ahorro)}</small></span></label></div></fieldset>` : '';
+    const promoFS = promo ? `<fieldset class="o-group"><legend>¿Agregas la ${esc(promo.p.nombre)}?</legend>${promo.p.conCombo.texto ? `<p class="promo-txt">${esc(promo.p.conCombo.texto)}</p>` : ''}${avisoPromo(promo)}<div class="o-opts fotos"><label class="o-opt o-promo"><input type="checkbox" id="oPromo"><span><i class="o-foto${promo.p.img ? '' : ' noimg'}" data-e="${esc(promo.p.e)}">${promo.p.img ? `<img src="${esc(promo.p.img)}" alt="" loading="lazy" decoding="async" width="72" height="72">` : ''}</i>${esc(promo.p.nombre)} <small>+${money(promo.p.conCombo.precio)} · ahorras ${money(promo.ahorro)}</small></span></label></div></fieldset>` : '';
     $('#oGroups').innerHTML = orden.map(o => typeof o === 'number' ? grupoHTML(grupos[o], o) : fijoHTML(o)).join('') + promoFS;
     function grupoHTML(g, gi) {
       const ops = opcionesDe(g.prod); const fotos = ops.some(o => 'img' in o); const e = PRODUCTOS[g.prod].e; const med = (SAB[PRODUCTOS[g.prod].sabores] || {}).medida;
