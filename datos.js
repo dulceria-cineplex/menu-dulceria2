@@ -90,7 +90,7 @@ const PRODUCTOS = {
   'queso':   { nombre: 'Extra de queso', e: '🫕', precio: 25, cat: 'Extras', img: 'img/queso.webp' },
   // "conCombo" = precio especial si se lleva junto con un combo (uno por combo). "excepto" = combos donde no aplica.
   // "texto" sale al elegir el combo y en el pedido; "aviso" es la nota de existencias.
-  'palomera-dooms': { nombre: 'Palomera Avengers Doomsday', e: '🍿', precio: 299, cat: 'Palomitas', img: 'img/palomera-dooms.webp', conCombo: { precio: 269, excepto: ['estreno', 'matinee'], texto: 'Con la compra de tu combo puedes agregar la palomera edición limitada de Doomsday a un precio especial.', aviso: 'Existencias limitadas' } },
+  'palomera-dooms': { nombre: 'Palomera Avengers Doomsday', e: '🍿', precio: 299, cat: 'Palomitas', img: 'img/palomera-dooms.webp', conCombo: { precio: 269, excepto: ['estreno', 'matinee'], texto: 'Con la compra de tu combo puedes agregar la palomera edición limitada de Avengers Doomsday a un precio especial.', aviso: 'Existencias limitadas' } },
   // Solo vienen dentro de combos (no se venden sueltos en este menú)
   'golosina': { nombre: 'Chocolate o dulce a elegir', plural: 'Chocolates o dulces a elegir', e: '🍫', soloCombo: true, sabores: 'dulces' },
   'holanda':  { nombre: 'Producto Holanda a elegir', e: '🍦', soloCombo: true },
@@ -109,7 +109,7 @@ const COMBOS = [
   // Combos nuevos.
   { id: 'vaso-dooms', grupo: 'Combos', nombre: 'Combo Vaso Avengers Doomsday', precio: 249, img: 'img/combo-vaso-dooms.webp', incluye: [['pal-g',1],['ref',1],['vaso-dooms',1]] },
   { id: 'dooms',      grupo: 'Combos', nombre: 'Combo Avengers Doomsday', precio: 159, img: 'img/combo-dooms2.webp', incluye: [['pal-m',1],['icee',1],['item5',1]] },
-  { id: 'duna3',      grupo: 'Combos', nombre: 'Combo DUNA3',      precio: 225, img: 'img/combo-duo.webp', incluye: [['pal-g',1],['ref',2],['golosina',1]] },
+  { id: 'duna3',      grupo: 'Combos', nombre: 'Combo DUNA',       precio: 225, img: 'img/combo-duo.webp', incluye: [['pal-g',1],['ref',2],['golosina',1]] },
   { id: 'ciel',       grupo: 'Combos', nombre: 'Combo Ciel',       precio: 205, img: 'img/combo-ciel.webp',       incluye: [['pal-g',1],['agua',2],['golosina',1]] },
   { id: 'icee',       grupo: 'Combos', nombre: 'Combo ICEE',       precio: 285, img: 'img/combo-icee.webp',       incluye: [['pal-g',1],['icee',2],['golosina',1]] },
   { id: 'duo',        grupo: 'Combos', nombre: 'Combo Dúo',        precio: 225, img: 'img/combo-duo.webp',        incluye: [['pal-g',1],['ref',2],['golosina',1]] },
