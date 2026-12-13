@@ -80,7 +80,8 @@ const PRODUCTOS = {
   'agua':    { nombre: 'Agua Ciel 1 L', corto: 'Agua Ciel', plural: 'Aguas Ciel', e: '💧', precio: 45, cat: 'Bebidas', img: 'img/agua.webp' },
   'icee':    { nombre: 'ICEE',           e: '🍧', precio: 85,  cat: 'Bebidas', img: 'img/icee.webp' },
   'icee-p':  { nombre: 'ICEE Preparado', e: '🍧', precio: 105, cat: 'Bebidas', img: 'img/icee-p.webp' },
-  'icee-r':  { nombre: 'ICEE Refill',    e: '🍧', precio: 60,  cat: 'Bebidas', img: 'img/icee-r.webp' },
+  // "nota" = aviso que sale en la tarjeta del producto y en el pedido.
+  'icee-r':  { nombre: 'ICEE Refill',    e: '🍧', precio: 60,  cat: 'Bebidas', img: 'img/icee-r.webp', nota: 'Solo aplica con Vaso promocional ICEE o vaso Cineplex' },
   'nachos':  { nombre: 'Nachos',      e: '🧀', precio: 75, cat: 'Alimentos', img: 'img/nachos.webp', sabores: 'nachos' },
   'hd':      { nombre: 'Hot Dog', plural: 'Hot Dogs', e: '🌭', precio: 65, cat: 'Alimentos', img: 'img/hd.webp', sabores: 'hotdog' },
   'hd-tq':   { nombre: 'Hot Dog T/Q', e: '🌭', precio: 90, cat: 'Alimentos', img: 'img/hd-tq.webp' },
