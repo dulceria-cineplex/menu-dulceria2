@@ -355,6 +355,10 @@
   .o-opt small{font-size:12px;font-weight:800;color:var(--gold-l)}
   .o-med{font-style:normal;font-size:11.5px;font-weight:700;opacity:.8}
   .o-opt.fijo{cursor:default}
+  .o-promo small{color:var(--mint)}
+  .o-promo input:checked + span small{color:var(--ink)}
+  .p-promo{margin:6px 0 0;font-size:12px;font-weight:800;color:var(--mint);line-height:1.3}
+  .save-promo{display:block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--gold-l);line-height:1.35}
   .o-opt.fijo > span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span small{color:var(--ink)}
@@ -703,9 +707,24 @@
     state.pedido = ok;
   }
   function guardar() { store.set('cpx-pedido', { t: Date.now(), items: state.pedido }); }
+  // Producto con precio especial al llevarlo con un combo (ej. Palomera DOOMS): uno a precio especial por cada combo que aplica.
+  const promoCombo = () => { for (const [id, p] of Object.entries(PRODUCTOS)) if (p.conCombo && !p.soloCombo) return { id, p, ahorro: p.precio - p.conCombo.precio }; return null; };
+  const aplicaPromo = (pr, c) => !!pr && !(pr.p.conCombo.excepto || []).includes(c.id);
+  function combosConPromo(pr) {
+    let n = 0;
+    for (const [k, q] of Object.entries(state.pedido)) { const { t, id } = parseKey(k); const c = t === 'c' && combosDisponibles().find(x => x.id === id); if (c && aplicaPromo(pr, c)) n += q; }
+    return n;
+  }
+  // Cuánto cuesta un renglón del pedido: { total, conCombo } (conCombo = cuántos van a precio especial).
+  function precioLinea(k, q, it) {
+    const pr = promoCombo(); const { t, id } = parseKey(k);
+    if (!pr || t !== 'i' || id !== pr.id) return { total: q * it.precio, conCombo: 0 };
+    const n = Math.min(q, combosConPromo(pr));
+    return { total: n * pr.p.conCombo.precio + (q - n) * it.precio, conCombo: n };
+  }
   function totales() {
     let n = 0, t = 0;
-    for (const [k, q] of Object.entries(state.pedido)) { const it = itemInfo(k); if (it) { n += q; t += q * it.precio; } }
+    for (const [k, q] of Object.entries(state.pedido)) { const it = itemInfo(k); if (it) { n += q; t += precioLinea(k, q, it).total; } }
     return { n, t };
   }
   // Busca el combo que más ahorra con lo que la persona ya eligió suelto (respeta los sabores elegidos).
@@ -781,6 +800,10 @@
   const ctlHTML = (key, label, variant, cls) =>
     `<div class="ctl${cls ? ' ' + cls : ''}" data-ctl="${esc(key)}" data-variant="${variant}" data-label="${esc(label)}">${control(key, label, variant)}</div>`;
 
+  function promoHTML(c) {
+    const pr = promoCombo(); if (!aplicaPromo(pr, c)) return '';
+    return `<span class="save-promo">+ ${esc(pr.p.nombre)} a ${money(pr.p.conCombo.precio)} con este combo (ahorras ${money(pr.ahorro)})</span>`;
+  }
   function comboCard(c, i, top) {
     const key = 'c:' + c.id;
     const a = CONFIG.mostrarAhorro ? ahorroCombo(c) : null;
@@ -797,6 +820,7 @@
         <h3 class="c-name">${esc(c.nombre)}</h3>
         <ul class="items">${c.incluye.map(([id, n]) => `<li>${esc(etiqueta(id, n))}</li>`).join('')}</ul>
         ${a ? `<span class="save">Ahorras ${money(a)}*</span>` : ''}
+        ${promoHTML(c)}
         ${nota ? `<p class="nota">${I.clock}<span>${esc(nota)}</span></p>` : ''}
         <div class="foot">${priceHTML(c.precio, comboPrecioVariable(c))}${ctlHTML(key, c.nombre, 'pill')}</div>
       </div>
@@ -810,7 +834,7 @@
         ${imgHTML(p.img, 300, 270, true)}
         ${ctlHTML(key, nombreProd(id), 'round', 'ctl-float')}
       </div>
-      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, !!opcionesItem(id) && tienePrecioVariable(id))}</div>
+      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, !!opcionesItem(id) && tienePrecioVariable(id))}${p.conCombo ? `<p class="p-promo">${money(p.conCombo.precio)} con cualquier combo</p>` : ''}</div>
     </article>`;
   }
   function seccion(id, kicker, titulo, n, gridCls, cards) {
@@ -909,6 +933,19 @@
   }
 
   /* ---------- Panel del pedido ---------- */
+  function textoPrecio(k, q, it) {
+    const { total, conCombo } = precioLinea(k, q, it);
+    if (!conCombo) return `${q} × ${money(it.precio)} = <b>${money(total)}</b>`;
+    const pc = promoCombo().p.conCombo.precio; const resto = q - conCombo;
+    return `${conCombo} × ${money(pc)} con combo${resto ? ` + ${resto} × ${money(it.precio)}` : ''} = <b>${money(total)}</b>`;
+  }
+  function sugPromo() {
+    const pr = promoCombo(); if (!pr) return '';
+    const libres = combosConPromo(pr) - (state.pedido['i:' + pr.id] || 0);
+    if (libres <= 0) return '';
+    return `<div class="sug">${I.bulb}<p>Con tu combo puedes llevar la <b>${esc(pr.p.nombre)}</b> a <b>${money(pr.p.conCombo.precio)}</b> y te ahorras <b>${money(pr.ahorro)}</b>.</p>
+        <button type="button" data-action="add" data-key="${esc('i:' + pr.id)}">Agregar ${esc(pr.p.nombre)}</button></div>`;
+  }
   function renderSheet() {
     const keys = Object.keys(state.pedido).sort((a, b) => (a[0] === b[0] ? 0 : a[0] === 'c' ? -1 : 1));
     const { n, t } = totales();
@@ -928,6 +965,7 @@
     $('#shBody').innerHTML =
       (s ? `<div class="sug">${I.bulb}<p>Lo que llevas se arma con el <b>${esc(s.c.nombre)}</b> y te ahorras <b>${money(s.ahorro)}</b>.</p>
         <button type="button" data-action="swap">Cambiar a ${esc(s.c.nombre)}</button></div>` : '') +
+      sugPromo() +
       keys.map(k => {
         const it = itemInfo(k); const q = state.pedido[k];
         const combo = !!it.prods;
@@ -939,7 +977,7 @@
           </div>
           ${control(k, it.nombre, 'mini', true)}
           ${tablaPedido(combo ? it.prods : it.filas(q))}
-          <div class="l-sub">${q} × ${money(it.precio)} = <b>${money(q * it.precio)}</b></div>
+          <div class="l-sub">${textoPrecio(k, q, it)}</div>
         </div>`;
       }).join('');
     $('#shFoot').innerHTML = `
@@ -1027,7 +1065,9 @@
         for (let j = 0; j < n; j++) orden.push(grupos.length), grupos.push({ prod: x, idx: i, titulo: tit + (n > 1 ? ` (${j + 1} de ${n})` : ''), extra: !!CONFIG.extraSaborEnCombos });
       });
     }
-    opc = { base, t, id, grupos, precioBase, abridor: abridorEl };
+    const pr = t === 'c' ? promoCombo() : null; const cPromo = pr && combosDisponibles().find(x => x.id === id);
+    const promo = cPromo && aplicaPromo(pr, cPromo) ? pr : null;
+    opc = { base, t, id, grupos, precioBase, abridor: abridorEl, promo };
     $('#oTitle').textContent = titulo;
     $('#oDesc').textContent = desc;
     const fijoHTML = ({ fijo, n }) => {
@@ -1035,7 +1075,8 @@
       const tarjeta = `<span class="o-opt fijo"><span><i class="o-foto${img ? '' : ' noimg'}" data-e="${esc(p.e)}">${img}</i>${esc(p.corto || p.nombre)} <em class="o-med">Incluido</em></span></span>`;
       return `<fieldset class="o-group"><legend>${esc(etiqueta(fijo, n, true))}</legend><div class="o-opts fotos">${tarjeta.repeat(n)}</div></fieldset>`;
     };
-    $('#oGroups').innerHTML = orden.map(o => typeof o === 'number' ? grupoHTML(grupos[o], o) : fijoHTML(o)).join('');
+    const promoFS = promo ? `<fieldset class="o-group"><legend>¿Agregas la ${esc(promo.p.nombre)}?</legend><div class="o-opts fotos"><label class="o-opt o-promo"><input type="checkbox" id="oPromo"><span><i class="o-foto${promo.p.img ? '' : ' noimg'}" data-e="${esc(promo.p.e)}">${promo.p.img ? `<img src="${esc(promo.p.img)}" alt="" loading="lazy" decoding="async" width="72" height="72">` : ''}</i>${esc(promo.p.nombre)} <small>+${money(promo.p.conCombo.precio)} · ahorras ${money(promo.ahorro)}</small></span></label></div></fieldset>` : '';
+    $('#oGroups').innerHTML = orden.map(o => typeof o === 'number' ? grupoHTML(grupos[o], o) : fijoHTML(o)).join('') + promoFS;
     function grupoHTML(g, gi) {
       const ops = opcionesDe(g.prod); const fotos = ops.some(o => 'img' in o); const e = PRODUCTOS[g.prod].e; const med = (SAB[PRODUCTOS[g.prod].sabores] || {}).medida;
       return `<fieldset class="o-group"><legend>${esc(g.titulo)}</legend><div class="o-opts${fotos ? ' fotos' : ''}">` +
@@ -1057,7 +1098,8 @@
   function precioOpciones() {
     if (!opc) return 0;
     const sel = seleccionOpciones();
-    const total = opc.precioBase + opc.grupos.reduce((a, g, gi) => a + (g.extra ? extraDe(g.prod, sel[gi]) : 0), 0);
+    const conPromo = !!(opc.promo && $('#oPromo') && $('#oPromo').checked);
+    const total = opc.precioBase + opc.grupos.reduce((a, g, gi) => a + (g.extra ? extraDe(g.prod, sel[gi]) : 0), 0) + (conPromo ? opc.promo.p.conCombo.precio : 0);
     $('#oAdd').innerHTML = `${I.plus}Agregar · ${money(total)}`;
     return total;
   }
@@ -1073,7 +1115,9 @@
       key = claveCombo(c, elec);
     }
     const ab = opc.abridor; const base = opc.base;
+    const promoKey = opc.promo && $('#oPromo') && $('#oPromo').checked ? 'i:' + opc.promo.id : null;
     cerrarOpciones();
+    if (promoKey) { state.pedido[promoKey] = (state.pedido[promoKey] || 0) + 1; }
     setQty(key, (state.pedido[key] || 0) + 1, true);
     const el = $('#main').querySelector(`[data-action="pick"][data-key="${CSS.escape(base)}"]`) || ab;
     if (el && document.contains(el)) el.focus({ preventScroll: true });
