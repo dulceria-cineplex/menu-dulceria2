@@ -672,10 +672,10 @@
     }
     const p = PRODUCTOS[id];
     if (t !== 'i' || !p || p.soloCombo) return null;
-    if (!opcionesItem(id)) return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img, filas: q => filasProducto(id, q, []) };
+    if (!opcionesItem(id)) return { nombre: p.nombre, precio: p.precio, e: p.e, img: p.img, nota: p.nota || '', filas: q => filasProducto(id, q, []) };
     const extra = extraDe(id, sel); const g = grupoDe(id);
     const det = g && g.enNombre ? (extra ? `+${money(extra)} por sabor` : '') : opcion(id, sel).nombre + (extra ? ` · +${money(extra)}` : '');
-    return { nombre: nombreProd(id, sel), precio: p.precio + extra, e: p.e, img: p.img, detalle: det, filas: q => filasProducto(id, q, Array(q).fill(saborValido(id, sel)), true) };
+    return { nombre: nombreProd(id, sel), precio: p.precio + extra, e: p.e, img: p.img, nota: p.nota || '', detalle: det, filas: q => filasProducto(id, q, Array(q).fill(saborValido(id, sel)), true) };
   }
   // Renglones de un producto en la pantalla del pedido: [cantidad, producto, sabor, extra, columna].
   // Un renglón por sabor elegido, ej. 2 refrescos de sabores distintos salen en 2 renglones de 1.
@@ -835,7 +835,7 @@
         ${imgHTML(p.img, 300, 270, true)}
         ${ctlHTML(key, nombreProd(id), 'round', 'ctl-float')}
       </div>
-      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, !!opcionesItem(id) && tienePrecioVariable(id))}${p.conCombo ? `<p class="p-promo">${money(p.conCombo.precio)} con cualquier combo</p>${p.conCombo.aviso ? `<span class="aviso-lim">${I.info}${esc(p.conCombo.aviso)}</span>` : ''}` : ''}</div>
+      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, !!opcionesItem(id) && tienePrecioVariable(id))}${p.conCombo ? `<p class="p-promo">${money(p.conCombo.precio)} con cualquier combo</p>${p.conCombo.aviso ? `<span class="aviso-lim">${I.info}${esc(p.conCombo.aviso)}</span>` : ''}` : ''}${p.nota ? `<p class="nota">${I.info}<span>${esc(p.nota)}</span></p>` : ''}</div>
     </article>`;
   }
   function seccion(id, kicker, titulo, n, gridCls, cards) {
