@@ -363,6 +363,7 @@
   .aviso-lim svg{width:14px;height:14px}
   .sug .aviso-lim{grid-column:2;justify-self:start;margin:0}
   .l-combo .aviso-lim{margin:6px 0 0}
+  .p-promo + .aviso-lim{margin:8px 0 0;font-size:11px}
   .o-opt.fijo > span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span{background:var(--gold-grad);color:var(--ink);border-color:transparent}
   .o-opt input:checked + span small{color:var(--ink)}
@@ -711,7 +712,7 @@
     state.pedido = ok;
   }
   function guardar() { store.set('cpx-pedido', { t: Date.now(), items: state.pedido }); }
-  // Producto con precio especial al llevarlo con un combo (ej. Palomera DOOMS): uno a precio especial por cada combo que aplica.
+  // Producto con precio especial al llevarlo con un combo (ej. Palomera Avengers Doomsday): uno a precio especial por cada combo que aplica.
   const promoCombo = () => { for (const [id, p] of Object.entries(PRODUCTOS)) if (p.conCombo && !p.soloCombo) return { id, p, ahorro: p.precio - p.conCombo.precio }; return null; };
   const aplicaPromo = (pr, c) => !!pr && !(pr.p.conCombo.excepto || []).includes(c.id);
   function combosConPromo(pr) {
@@ -834,7 +835,7 @@
         ${imgHTML(p.img, 300, 270, true)}
         ${ctlHTML(key, nombreProd(id), 'round', 'ctl-float')}
       </div>
-      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, !!opcionesItem(id) && tienePrecioVariable(id))}${p.conCombo ? `<p class="p-promo">${money(p.conCombo.precio)} con cualquier combo</p>` : ''}</div>
+      <div class="body"><h3 class="p-name">${esc(nombreProd(id))}</h3>${priceHTML(p.precio, !!opcionesItem(id) && tienePrecioVariable(id))}${p.conCombo ? `<p class="p-promo">${money(p.conCombo.precio)} con cualquier combo</p>${p.conCombo.aviso ? `<span class="aviso-lim">${I.info}${esc(p.conCombo.aviso)}</span>` : ''}` : ''}</div>
     </article>`;
   }
   function seccion(id, kicker, titulo, n, gridCls, cards) {
